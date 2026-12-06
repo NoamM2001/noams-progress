@@ -1627,6 +1627,7 @@ function pageHome(view){
             h('span', {class:'n', text:counts[m]}));
         })),
         h('div', {class:'row', style:'margin-top:16px'}, h('a', {class:'btn', href:'#exercises', text:'לכל התרגילים'}))),
+      bmiCard(),
       h('section', {class:'card'},
         h('h2', {text:'הנתונים שלך'}),
         h('p', {class:'sub', style:'margin-bottom:12px', text:'הנתונים והתמונות נשמרים רק בדפדפן הזה, ואף אחד אחר לא רואה אותם. כדי להעביר אותם למחשב או לטלפון אחר: ייצא גיבוי כאן וייבא אותו שם.'}),
@@ -1638,6 +1639,35 @@ function pageHome(view){
   }
   refreshPage = function(){ var i = $('rm-new'), keep = i ? i.value : '', focused = i && document.activeElement === i; draw(); var j = $('rm-new'); if(j){ j.value = keep; if(focused) j.focus(); } };
   draw();
+}
+
+
+/* ---------- BMI calculator (height is remembered in this browser) ---------- */
+function bmiCard(){
+  var saved = ''; try{ saved = localStorage.getItem('np.height') || ''; }catch(e){}
+  var last = state.weights.length ? state.weights.slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; })[0].kg : '';
+  var hIn = h('input', {id:'bmi-h', type:'number', inputmode:'decimal', min:'100', max:'250', step:'1', placeholder:'175', value:saved});
+  var wIn = h('input', {id:'bmi-w', type:'number', inputmode:'decimal', min:'30', max:'300', step:'0.1', placeholder:'70', value:last === '' ? '' : String(last)});
+  var out = h('div', {id:'bmi-out', style:'margin-top:4px;min-height:48px', 'aria-live':'polite'});
+  function calc(){
+    var hh = parseFloat(hIn.value), ww = parseFloat(wIn.value);
+    try{ if(hh) localStorage.setItem('np.height', String(hh)); }catch(e){}
+    out.replaceChildren();
+    if(!(hh >= 100 && hh <= 250 && ww >= 30 && ww <= 300)){ out.append(h('p', {class:'sub', text:'הכנס גובה ומשקל כדי לראות את התוצאה.'})); return; }
+    var m = hh / 100, v = ww / (m * m);
+    var cat = v < 18.5 ? 'תת משקל' : v < 25 ? 'משקל תקין' : v < 30 ? 'עודף משקל' : 'השמנה';
+    out.append(h('div', {style:'font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1.1', text:v.toFixed(1)}),
+               h('div', {style:'color:var(--accent);font-weight:700', text:cat}),
+               h('p', {class:'sub', style:'margin-top:6px', text:'BMI לא מבדיל בין שריר לשומן, אז למי שמתאמן הוא מדד גס בלבד.'}));
+  }
+  hIn.addEventListener('input', calc); wIn.addEventListener('input', calc);
+  calc();
+  return h('section', {class:'card'},
+    h('h2', {text:'מחשבון BMI'}),
+    h('div', {class:'row', style:'gap:12px'},
+      h('div', {class:'field', style:'flex:1;margin-bottom:8px'}, h('label', {for:'bmi-h', text:'גובה (ס״מ)'}), hIn),
+      h('div', {class:'field', style:'flex:1;margin-bottom:8px'}, h('label', {for:'bmi-w', text:'משקל (ק״ג)'}), wIn)),
+    out);
 }
 
 function planGroups(){
