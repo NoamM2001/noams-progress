@@ -298,9 +298,9 @@ nav.tabs a{line-height:1.15;text-align:center}
   <main id="view" aria-live="polite"></main>
 </div>
 <nav class="tabs hidden" id="tabs" aria-label="ניווט ראשי"><div class="in">
-  <a href="#home" id="tab-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>דשבורד</a>
   <a href="#plan" id="tab-plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v2h6V4M9 11h6M9 15h6"/></svg>תוכניות ותפריטים</a>
   <a href="#exercises" id="tab-exercises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>תרגילים</a>
+  <a href="#home" id="tab-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>דשבורד</a>
   <a href="#photos" id="tab-photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg>תמונות</a>
   <a href="#journal" id="tab-journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2V4z"/><path d="M9 9h6M9 13h6"/></svg>יומן</a>
 </div></nav>
@@ -1641,32 +1641,57 @@ function pageHome(view){
   draw();
 }
 
-
-/* ---------- BMI calculator (height is remembered in this browser) ---------- */
+/* ---------- BMI calculator (height, age and sex are saved in the db doc cfg_body) ---------- */
 function bmiCard(){
-  var saved = ''; try{ saved = localStorage.getItem('np.height') || ''; }catch(e){}
+  var b = state.body || {};
   var last = state.weights.length ? state.weights.slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; })[0].kg : '';
-  var hIn = h('input', {id:'bmi-h', type:'number', inputmode:'decimal', min:'100', max:'250', step:'1', placeholder:'175', value:saved});
-  var wIn = h('input', {id:'bmi-w', type:'number', inputmode:'decimal', min:'30', max:'300', step:'0.1', placeholder:'70', value:last === '' ? '' : String(last)});
+  var w0 = state.bmiW != null ? state.bmiW : (last === '' ? '' : String(last));
+  var hIn = h('input', {id:'bmi-h', type:'number', inputmode:'decimal', min:'100', max:'250', step:'1', placeholder:'175', value: b.cm ? String(b.cm) : ''});
+  var wIn = h('input', {id:'bmi-w', type:'number', inputmode:'decimal', min:'30', max:'300', step:'0.1', placeholder:'70', value:w0});
+  var aIn = h('input', {id:'bmi-a', type:'number', inputmode:'numeric', min:'10', max:'100', step:'1', placeholder:'25', value: b.age ? String(b.age) : ''});
+  var sIn = h('select', {id:'bmi-s'}, h('option', {value:'', text:'בחר'}), h('option', {value:'m', text:'גבר'}), h('option', {value:'f', text:'אישה'}));
+  sIn.value = b.sex || '';
   var out = h('div', {id:'bmi-out', style:'margin-top:4px;min-height:48px', 'aria-live':'polite'});
   function calc(){
-    var hh = parseFloat(hIn.value), ww = parseFloat(wIn.value);
-    try{ if(hh) localStorage.setItem('np.height', String(hh)); }catch(e){}
+    var hh = parseFloat(hIn.value), ww = parseFloat(wIn.value), age = parseFloat(aIn.value), sex = sIn.value;
+    state.bmiW = wIn.value;
     out.replaceChildren();
     if(!(hh >= 100 && hh <= 250 && ww >= 30 && ww <= 300)){ out.append(h('p', {class:'sub', text:'הכנס גובה ומשקל כדי לראות את התוצאה.'})); return; }
     var m = hh / 100, v = ww / (m * m);
     var cat = v < 18.5 ? 'תת משקל' : v < 25 ? 'משקל תקין' : v < 30 ? 'עודף משקל' : 'השמנה';
     out.append(h('div', {style:'font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1.1', text:v.toFixed(1)}),
-               h('div', {style:'color:var(--accent);font-weight:700', text:cat}),
-               h('p', {class:'sub', style:'margin-top:6px', text:'BMI לא מבדיל בין שריר לשומן, אז למי שמתאמן הוא מדד גס בלבד.'}));
+               h('div', {style:'color:var(--accent);font-weight:700', text:cat}));
+    if(age >= 10 && age <= 100 && (sex === 'm' || sex === 'f')){
+      var male = sex === 'm';
+      var fat = 1.2 * v + 0.23 * age - 10.8 * (male ? 1 : 0) - 5.4;   // Deurenberg estimate
+      var bmr = 10 * ww + 6.25 * hh - 5 * age + (male ? 5 : -161);     // Mifflin-St Jeor
+      out.append(h('div', {class:'row', style:'gap:24px;margin-top:10px'},
+        h('div', null, h('div', {style:'font-weight:700;font-size:20px', text:(fat > 0 ? fat.toFixed(1) : '—') + '%'}), h('div', {class:'sub', text:'אחוז שומן משוער'})),
+        h('div', null, h('div', {style:'font-weight:700;font-size:20px', text:Math.round(bmr)}), h('div', {class:'sub', text:'קלוריות במנוחה ביום'}))));
+    } else out.append(h('p', {class:'sub', style:'margin-top:6px', text:'הוסף גיל ומין כדי לראות גם אחוז שומן משוער וקלוריות במנוחה.'}));
+    out.append(h('p', {class:'sub', style:'margin-top:6px', text:'אלה הערכות בלבד. BMI ואחוז השומן המשוער לא מבדילים בין שריר לשומן, אז למי שמתאמן הם גסים.'}));
   }
-  hIn.addEventListener('input', calc); wIn.addEventListener('input', calc);
+  function save(){ // remember height, age and sex (saved when a field loses focus)
+    var o = {cm: parseFloat(hIn.value), age: parseFloat(aIn.value), sex: sIn.value}, cur = state.body || {};
+    if(!(o.cm >= 100 && o.cm <= 250)) o.cm = cur.cm || 0;
+    if(!(o.age >= 10 && o.age <= 100)) o.age = cur.age || 0;
+    if(o.sex !== 'm' && o.sex !== 'f') o.sex = '';
+    if(o.cm === (cur.cm || 0) && o.age === (cur.age || 0) && o.sex === (cur.sex || '')) return;
+    state.body = o; state.skipRedraw = Date.now() + 2000;
+    write(function(){ return state.col.doc('cfg_body').set(o); }).catch(function(){});
+  }
+  [hIn, wIn, aIn].forEach(function(i){ i.addEventListener('input', calc); });
+  sIn.addEventListener('change', function(){ calc(); save(); });
+  [hIn, aIn].forEach(function(i){ i.addEventListener('change', save); });
   calc();
   return h('section', {class:'card'},
     h('h2', {text:'מחשבון BMI'}),
     h('div', {class:'row', style:'gap:12px'},
       h('div', {class:'field', style:'flex:1;margin-bottom:8px'}, h('label', {for:'bmi-h', text:'גובה (ס״מ)'}), hIn),
       h('div', {class:'field', style:'flex:1;margin-bottom:8px'}, h('label', {for:'bmi-w', text:'משקל (ק״ג)'}), wIn)),
+    h('div', {class:'row', style:'gap:12px'},
+      h('div', {class:'field', style:'flex:1;margin-bottom:8px'}, h('label', {for:'bmi-a', text:'גיל (לא חובה)'}), aIn),
+      h('div', {class:'field', style:'flex:1;margin-bottom:8px'}, h('label', {for:'bmi-s', text:'מין (לא חובה)'}), sIn)),
     out);
 }
 
@@ -2100,6 +2125,8 @@ async function init(){
       var v = d.data() || {};
       if(d.id === 'meta'){ hasMeta = true; metaV = Number(v.v) || 1; }
       else if(d.id === 'auth') hasAuth = true;
+      else if(d.id === 'cfg_body') state.body = {cm:Number(v.cm) || 0, age:Number(v.age) || 0, sex:v.sex === 'm' || v.sex === 'f' ? v.sex : ''};
+      else if(d.id === 'cfg_height' && !state.body) state.body = {cm:Number(v.cm) || 0, age:0, sex:''};
       else if(d.id.indexOf('w_') === 0 && typeof v.kg === 'number' && v.date) weights.push({id:d.id, date:String(v.date), kg:v.kg});
       else if(d.id.indexOf('wo_') === 0 && v.date) workouts[String(v.date)] = true;
       else if(d.id.indexOf('mn_') === 0) menus.push({id:d.id, name:String(v.name || 'תפריט'), note:String(v.note || ''), created:Number(v.created) || 0});
@@ -2128,7 +2155,7 @@ async function init(){
     if(confirmed && hasAuth) state.col.doc('auth').delete().catch(function(){});
     if(confirmed){ clearTimeout(timer); state.ready = true; state.slow = false; seedIfNeeded(); }
     else if(items.length || hasMeta){ state.ready = true; }
-    if(currentGate() !== state.gate) render(); else refreshPage();
+    if(currentGate() !== state.gate) render(); else if(Date.now() >= (state.skipRedraw || 0)) refreshPage();
   }, function(){
     clearTimeout(timer); state.error = 'fail'; render();
   });
