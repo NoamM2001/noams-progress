@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d0f12">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Progress">
+<title>Noam's Progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow column (phone first), sticky header, fixed bottom tab bar. */
+:root{
+  --bg:#0d0f12;
+  --surface:#161a1f;
+  --surface-2:#1e242b;
+  --line:#2a313a;
+  --text:#eef1f4;
+  --muted:#8e98a5;
+  --accent:#ff5b22;
+  --accent-ink:#1a0a03;
+  --danger:#ff6b6b;
+  --ok:#4cc38a;
+  --font-display:'Rubik','Heebo',system-ui,sans-serif;
+  --font-body:'Heebo',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#app{max-width:760px;margin:0 auto;min-height:100%;padding:0 16px calc(88px + env(safe-area-inset-bottom));}
+header.top{position:sticky;top:0;z-index:5;background:rgba(13,15,18,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin:0 -16px;padding-left:16px;padding-right:16px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--font-display);font-weight:800;font-size:30px;line-height:1.1;letter-spacing:.2px;white-space:nowrap}
+.today{font-size:12px;min-width:0;line-height:1.3}
+.brand b{color:var(--accent)}
+.today{color:var(--muted);font-size:14px}
+h1,h2{font-family:var(--font-display);margin:0;text-wrap:balance}
+h1{font-size:28px;font-weight:800;margin:6px 0 4px}
+h2{font-size:17px;font-weight:600;margin-bottom:12px}
+.sub{color:var(--muted);margin:0 0 20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 12px;min-width:0}
+.tile .lbl{color:var(--muted);font-size:13px}
+.tile .val{font-family:var(--font-display);font-weight:800;font-size:30px;line-height:1.1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.tile .val.empty{color:var(--line)}
+.tile .hint{color:var(--muted);font-size:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:84px 1fr 28px;align-items:center;gap:10px;font-size:14px}
+.bar .track{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:99px}
+.bar .n{color:var(--muted);text-align:left;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.btn.danger{color:var(--danger)}
+.btn.small{min-height:36px;padding:0 12px;font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toolbar{display:grid;gap:12px;margin-bottom:14px}
+.search{width:100%;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:14px;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.list{display:grid;gap:10px}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px}
+.ex-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ex-name{font-weight:700;font-size:17px;min-width:0;overflow-wrap:anywhere}
+.tag{flex:none;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.tag.mine{color:var(--accent);border-color:var(--accent)}
+.ex-desc{color:var(--muted);font-size:14px;margin:0;overflow-wrap:anywhere}
+.ex-actions{display:flex;gap:8px;justify-content:flex-start}
+.empty-state{text-align:center;color:var(--muted);padding:36px 12px;border:1px dashed var(--line);border-radius:14px}
+nav.tabs{position:fixed;inset-inline:0;bottom:0;z-index:6;background:rgba(13,15,18,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+nav.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;color:var(--muted);text-decoration:none;font-size:12px;min-height:50px;justify-content:center}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a[aria-current="page"]{color:var(--accent);background:var(--surface)}
+.fab{position:fixed;inset-inline-start:max(16px,calc(50% - 364px));bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;box-shadow:0 8px 24px rgba(0,0,0,.5);min-height:52px;padding:0 22px;border-radius:99px}
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:92%;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:600px){.overlay{align-items:center}.sheet{border-radius:18px}}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-size:14px;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.field textarea{min-height:96px;resize:vertical}
+.err{color:var(--danger);font-size:13px;min-height:18px}
+.toast{position:fixed;inset-inline:16px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:30;max-width:420px;margin:0 auto;background:var(--surface-2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;text-align:center}
+.toast.bad{border-color:var(--danger)}
+.notice{background:var(--surface);border:1px solid var(--danger);border-radius:14px;padding:16px;margin-top:20px}
+.ex{cursor:pointer;text-align:start;width:100%;font:inherit;color:inherit}
+.ex:hover{border-color:var(--muted)}
+.ex-more{color:var(--accent);font-size:13px;font-weight:500}
+.demo-wrap{position:relative;margin-bottom:14px}
+.demo{display:block;width:100%;aspect-ratio:320/232;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.demo-btn{position:absolute;top:8px;inset-inline-start:8px}
+.demo-none{display:grid;place-items:center;aspect-ratio:320/232;background:var(--bg);border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:14px;padding:16px;text-align:center}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.sheet-head h2{margin:0}
+.block-title{font-weight:700;font-size:14px;margin:0 0 4px}
+.tip{border-inline-start:3px solid var(--accent);padding:10px 12px;background:var(--surface-2);border-radius:8px;margin:12px 0 16px;font-size:14px}
+.auth{max-width:400px;margin:28px auto 0}
+.auth .logo{font-family:var(--font-display);font-weight:800;font-size:34px;margin:0 0 4px}
+.auth .logo b{color:var(--accent)}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:10px 0;font-size:14px}
+.pw{position:relative}
+.pw input{padding-inline-end:64px}
+.pw button{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:8px}
+.hidden{display:none !important}
+.head-actions{display:flex;align-items:center;gap:10px}
+.tile{text-align:start;cursor:pointer;font:inherit;color:inherit}
+.tile:hover{border-color:var(--muted)}
+.weekgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.daybtn{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;padding:8px 0;font-size:13px;color:var(--muted)}
+.daybtn b{font-size:18px;color:var(--text);font-family:var(--font-display)}
+.daybtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.daybtn[aria-pressed="true"] b{color:var(--accent-ink)}
+.prrow{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:center}
+.prrow input{min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%;min-width:0}
+.prline{display:grid;grid-template-columns:78px 1fr auto;gap:10px;align-items:baseline;font-size:14px}
+.prline .pm{font-weight:700}
+.prline .pe{color:var(--muted);overflow-wrap:anywhere}
+.prline .pv{font-variant-numeric:tabular-nums;font-weight:700}
+.field select{width:100%}
+.histlist{display:grid;gap:2px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px 10px}
+.histrow{display:grid;grid-template-columns:1fr auto 54px auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.histrow:last-child{border-bottom:0}
+.histrow .delta{color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.weeklabel{color:var(--muted);font-size:14px;margin-bottom:10px}
+.daybtn:disabled{opacity:.35;cursor:default}
+.prrow{grid-template-columns:.8fr .8fr 1.7fr}
+.prrow input[type=date]{font-size:13px;padding:0 6px}
+.prhist{margin-top:10px;font-size:13px;color:var(--muted);display:grid;gap:2px}
+.planlist{display:grid}
+.planrow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.planrow:first-child{border-top:0}
+.planname{background:none;border:0;padding:0;text-align:start;font:inherit;font-weight:700;font-size:16px;cursor:pointer;color:var(--text)}
+.planname.plain{cursor:default}
+.planname .go{color:var(--accent);font-size:12px;font-weight:500}
+.planrow .sets{grid-column:1;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.planrow .btn{grid-row:1 / span 2;grid-column:2}
+.chartsum{margin:12px 0 4px;font-size:14px}
+.chartwrap{position:relative}
+.chartsvg{width:100%;min-height:220px}
+.chartsvg svg{display:block;width:100%;height:auto;direction:ltr}
+.charttip{position:absolute;pointer-events:none;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;white-space:nowrap;z-index:2}
+.photogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.photo{position:relative;aspect-ratio:3/4;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);cursor:pointer}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo span{position:absolute;bottom:4px;inset-inline-start:4px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:1px 6px;border-radius:99px}
+.bigphoto{display:block;width:100%;max-height:60vh;object-fit:contain;background:var(--bg);border-radius:12px;margin-bottom:12px}
+.cmp{--pos:50%;position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--bg);direction:ltr;touch-action:pan-y}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp img.top{clip-path:inset(0 0 0 var(--pos))}
+.cmpline{position:absolute;top:0;bottom:0;left:var(--pos);width:2px;background:#fff;transform:translateX(-1px);pointer-events:none}
+.cmpknob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-weight:700}
+.cmp input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.cmp:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.cmptag{position:absolute;top:8px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:2px 8px;border-radius:99px;pointer-events:none}
+.cmptag.l{left:8px}.cmptag.r{right:8px}
+.jtadd{display:grid;gap:8px}
+.jtinput{width:100%;min-height:60px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);resize:vertical}
+.jtext{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ex .ex-head .hint{color:var(--muted);font-size:12px}
+.field textarea{font:inherit}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.8}
+.bg svg{width:100%;height:100%;display:block}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,9,10,.15),rgba(8,9,10,.6))}
+#app{position:relative;z-index:1}
+.trash{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,107,107,.35);background:transparent;color:var(--danger);cursor:pointer;padding:0}
+.trash:hover{background:rgba(255,107,107,.12)}
+.trash svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.prhrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.weekhist{display:grid;gap:10px}
+.weekrow{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.weekrow-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:14px}
+.datechips{display:flex;flex-wrap:wrap;gap:6px}
+.datechip{display:inline-flex;align-items:center;gap:6px;padding:2px 2px 2px 2px;padding-inline-start:10px;border:1px solid var(--line);border-radius:99px;font-size:13px}
+.datechip .trash{width:28px;height:28px;border-radius:99px;border:0}
+.rmadd{display:grid;grid-template-columns:1fr auto;gap:8px}
+.rmadd input{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%;min-width:0}
+.rmlist{display:grid;margin-top:10px}
+.rmrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.rmrow:first-child{border-top:0}
+.folder .ex-name{font-size:18px}
+nav.tabs a{line-height:1.15;text-align:center}
+@media(max-width:380px){.brand{font-size:24px}}
+.prrow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.skeleton{height:84px;border-radius:14px;background:var(--surface);margin-bottom:10px}
+@media(prefers-reduced-motion:no-preference){.ex{cursor:pointer;text-align:start;width:100%;font:inherit;color:inherit}
+.ex:hover{border-color:var(--muted)}
+.ex-more{color:var(--accent);font-size:13px;font-weight:500}
+.demo-wrap{position:relative;margin-bottom:14px}
+.demo{display:block;width:100%;aspect-ratio:320/232;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.demo-btn{position:absolute;top:8px;inset-inline-start:8px}
+.demo-none{display:grid;place-items:center;aspect-ratio:320/232;background:var(--bg);border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:14px;padding:16px;text-align:center}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.sheet-head h2{margin:0}
+.block-title{font-weight:700;font-size:14px;margin:0 0 4px}
+.tip{border-inline-start:3px solid var(--accent);padding:10px 12px;background:var(--surface-2);border-radius:8px;margin:12px 0 16px;font-size:14px}
+.auth{max-width:400px;margin:28px auto 0}
+.auth .logo{font-family:var(--font-display);font-weight:800;font-size:34px;margin:0 0 4px}
+.auth .logo b{color:var(--accent)}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:10px 0;font-size:14px}
+.pw{position:relative}
+.pw input{padding-inline-end:64px}
+.pw button{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:8px}
+.hidden{display:none !important}
+.head-actions{display:flex;align-items:center;gap:10px}
+.skeleton{animation:pulse 1.2s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.5}}}
+@media(max-width:380px){.tile .val{font-size:24px}.bar{grid-template-columns:70px 1fr 24px}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><svg class="bgart" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="glow" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="speck"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="3"/><feColorMatrix values="0 0 0 0 0.6  0 0 0 0 0.6  0 0 0 0 0.6  0 0 0 1.4 -0.9"/></filter>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2b2d"/><stop offset="1" stop-color="#151617"/></linearGradient>
+    <linearGradient id="back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3b3e"/><stop offset="1" stop-color="#202123"/></linearGradient>
+    <linearGradient id="winL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a4c50"/><stop offset="1" stop-color="#26272a"/></linearGradient>
+    <radialGradient id="haze" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".08"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- ceiling and walls, vanishing point around (600,560) -->
+  <rect width="1200" height="900" fill="#08090a"/>
+  <polygon points="0,0 1200,0 1200,500 760,540 440,540 0,470" fill="#0b0c0d"/>
+  <polygon points="0,470 440,540 440,640 0,900" fill="#141517"/>
+  <polygon points="1200,500 760,540 760,640 1200,900" fill="#111214"/>
+  <!-- left windows -->
+  <polygon points="20,500 420,548 420,630 20,720" fill="url(#winL)" opacity=".7"/>
+  <g stroke="#0b0c0d" stroke-width="5"><line x1="120" y1="512" x2="120" y2="697"/><line x1="220" y1="524" x2="220" y2="675"/><line x1="310" y1="535" x2="310" y2="655"/><line x1="380" y1="543" x2="380" y2="639"/></g>
+  <!-- back wall with mirror -->
+  <rect x="440" y="540" width="320" height="100" fill="url(#back)"/>
+  <g stroke="#56585c" stroke-width="2"><line x1="520" y1="545" x2="520" y2="635"/><line x1="600" y1="545" x2="600" y2="635"/><line x1="680" y1="545" x2="680" y2="635"/></g>
+  <g fill="#111214"><rect x="470" y="610" width="260" height="8"/><rect x="470" y="626" width="260" height="8"/></g>
+  <g fill="#0c0d0e"><circle cx="490" cy="606" r="5"/><circle cx="510" cy="606" r="5"/><circle cx="530" cy="606" r="5"/><circle cx="550" cy="606" r="5"/><circle cx="650" cy="606" r="5"/><circle cx="670" cy="606" r="5"/><circle cx="690" cy="606" r="5"/><circle cx="710" cy="606" r="5"/></g>
+  <!-- floor -->
+  <polygon points="0,900 440,640 760,640 1200,900" fill="url(#floor)"/>
+  <polygon points="0,900 440,640 760,640 1200,900" filter="url(#speck)" opacity=".35"/>
+  <ellipse cx="600" cy="560" rx="520" ry="260" fill="url(#haze)"/>
+  <!-- ceiling LED strips (angled toward the vanishing point) -->
+  <g stroke="#ffffff" stroke-linecap="round" filter="url(#glow)">
+    <line x1="-20" y1="40" x2="330" y2="140" stroke-width="9"/>
+    <line x1="1110" y1="-10" x2="980" y2="160" stroke-width="9"/>
+    <line x1="230" y1="410" x2="390" y2="398" stroke-width="5"/>
+    <line x1="240" y1="438" x2="400" y2="450" stroke-width="5"/>
+    <line x1="300" y1="498" x2="420" y2="492" stroke-width="4"/>
+    <line x1="290" y1="512" x2="420" y2="520" stroke-width="4"/>
+    <line x1="625" y1="400" x2="585" y2="455" stroke-width="5"/>
+    <line x1="545" y1="512" x2="530" y2="530" stroke-width="3.5"/>
+    <line x1="510" y1="560" x2="500" y2="572" stroke-width="3"/>
+    <line x1="880" y1="508" x2="820" y2="525" stroke-width="3.5"/>
+    <line x1="740" y1="560" x2="712" y2="568" stroke-width="3"/>
+  </g>
+  <!-- ceiling fans -->
+  <g stroke="#2c2e31" stroke-width="3" fill="#2c2e31">
+    <line x1="840" y1="300" x2="840" y2="470"/><ellipse cx="840" cy="474" rx="16" ry="6"/><path d="M770 478l70-4 80 0" fill="none"/>
+    <line x1="690" y1="440" x2="690" y2="545"/><ellipse cx="690" cy="548" rx="10" ry="4"/><path d="M645 552l45-4 50 0" fill="none"/>
+  </g>
+  <!-- machines, left side (silhouettes) -->
+  <g fill="#101113" stroke="#3b3d41" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M0 420 L160 390 L170 410 L30 440 L30 1000 L0 1000 Z"/>
+    <path d="M60 600 L110 600 L110 900 L60 900 Z"/>
+    <path d="M130 560 L230 545 L232 1000 L140 1000 Z" opacity=".95"/>
+    <path d="M240 700 L330 690 L460 790 L450 812 L330 720 L250 728 Z"/>
+    <path d="M300 760 L440 750 L440 775 L300 790 Z"/>
+    <path d="M330 640 L380 636 L470 700 L462 716 L380 662 L336 666 Z"/>
+    <path d="M400 690 L470 684 L470 700 L400 708 Z"/>
+    <path d="M260 830 L440 820 L440 850 L260 862 Z"/>
+  </g>
+  <!-- machines, right side -->
+  <g fill="#101113" stroke="#3b3d41" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M1200 560 L1110 570 L1110 1000 L1200 1000 Z"/>
+    <path d="M680 830 L870 790 L880 808 L700 852 Z"/>
+    <path d="M690 850 L700 880 M860 806 L870 860" fill="none"/>
+    <path d="M760 700 L870 680 L876 694 L772 716 Z"/>
+    <path d="M820 640 L900 630 L905 770 L830 780 Z"/>
+    <path d="M950 620 L1060 610 L1070 980 L960 990 Z"/>
+  </g>
+  <!-- foreground bench, bottom left -->
+  <g fill="#0f1012" stroke="#4a4d52" stroke-width="3" stroke-linejoin="round">
+    <path d="M40 818 Q30 800 60 798 L470 790 Q490 790 486 808 L476 832 L50 842 Z"/>
+    <path d="M120 842 L110 900 M420 834 L440 900" fill="none"/>
+  </g>
+</svg>
+</div>
+<div id="app">
+  <header class="top"><div class="brand" dir="ltr">Noam’s <b>Progress</b></div><div class="head-actions"><div class="today" id="today"></div></div></header>
+  <main id="view" aria-live="polite"></main>
+</div>
+<nav class="tabs hidden" id="tabs" aria-label="ניווט ראשי"><div class="in">
+  <a href="#plan" id="tab-plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v2h6V4M9 11h6M9 15h6"/></svg>תוכניות ותפריטים</a>
+  <a href="#exercises" id="tab-exercises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>תרגילים</a>
+  <a href="#home" id="tab-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>דשבורד</a>
+  <a href="#photos" id="tab-photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg>תמונות</a>
+  <a href="#journal" id="tab-journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2V4z"/><path d="M9 9h6M9 13h6"/></svg>יומן</a>
+</div></nav>
+<div id="layer"></div>
+
+<script>
+/* Cloud storage layer (Supabase) for the standalone copy.
+   The page talks to storage through `claude.use(...)`; here we provide the same small interface,
+   but data is synced to a private Supabase project after you log in with email + password.
+   - A copy of everything stays in THIS browser (localStorage + IndexedDB), so the app also works offline.
+   - Changes are queued and sent to the cloud when there is a connection.
+   - Every 30 seconds (and when you return to the tab) new changes from your other devices are pulled.
+   Only the PUBLIC key is here. Row Level Security in the database makes sure only your own rows are readable. */
+(function(){
+  var SB_URL = 'https://iaspadffkcgeqmuqeipv.supabase.co';
+  var SB_KEY = 'sb_publishable_an6dhA_BBvXrhqwF_AnUJA_8LNUFtRA';
+
+  var K_DOCS = 'np.docs.v1', K_SESSION = 'np.sb.session', K_QUEUE = 'np.sb.q', K_LAST = 'np.sb.last',
+      K_PUP = 'np.sb.pup', K_PDEL = 'np.sb.pdel';
+  var DB_NAME = 'np-photos', STORE = 'blobs';
+  var EPOCH = '1970-01-01T00:00:00+00:00';
+  var listeners = [], urls = {};
+
+  function jget(k, def){ try{ var v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; }catch(e){ return def; } }
+  function jset(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+  function clean(o){ return JSON.parse(JSON.stringify(o)); }
+
+  var docs = jget(K_DOCS, {});
+  var queue = jget(K_QUEUE, {});          // id -> {n, del}   records waiting to be sent
+  var photoUp = jget(K_PUP, []);           // photo ids waiting for upload
+  var photoDel = jget(K_PDEL, []);         // photo ids waiting for deletion in the cloud
+  var session = jget(K_SESSION, null);
+
+  function saveDocs(){
+    try{ localStorage.setItem(K_DOCS, JSON.stringify(docs)); }
+    catch(e){ var err = new Error('quota'); err.code = 'quota_or_state'; throw err; }
+  }
+  function saveQueue(){ jset(K_QUEUE, queue); jset(K_PUP, photoUp); jset(K_PDEL, photoDel); updatePill(); }
+
+  /* ---------- small helpers for the cloud ---------- */
+  function online(){ return navigator.onLine !== false; }
+  function authFail(){ var e = new Error('auth'); e.code = 'auth'; return e; }
+
+  async function refreshSession(){
+    if(!session || !session.refresh_token) throw authFail();
+    var r = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', {
+      method:'POST', headers:{apikey:SB_KEY, 'Content-Type':'application/json'},
+      body:JSON.stringify({refresh_token:session.refresh_token})
+    });
+    if(r.status >= 400 && r.status < 500) throw authFail();   // refresh token rejected: log in again
+    if(!r.ok) throw new Error('refresh ' + r.status);
+    setSession(await r.json());
+  }
+  function setSession(j){
+    session = {access_token:j.access_token, refresh_token:j.refresh_token,
+               expires_at:Math.floor(Date.now()/1000) + (j.expires_in || 3600),
+               user_id:(j.user && j.user.id) || (session && session.user_id), email:(j.user && j.user.email) || (session && session.email)};
+    jset(K_SESSION, session);
+  }
+  async function api(path, opts){
+    if(!session) throw authFail();
+    if(session.expires_at - 60 < Date.now()/1000) await refreshSession();
+    opts = opts || {};
+    var headers = Object.assign({apikey:SB_KEY, Authorization:'Bearer ' + session.access_token}, opts.headers || {});
+    var r = await fetch(SB_URL + path, Object.assign({}, opts, {headers:headers}));
+    if(r.status === 401){ await refreshSession(); return api(path, opts); }
+    return r;
+  }
+
+  /* ---------- records ---------- */
+  function snapshot(){
+    return { metadata:{fromCache:false}, docs:Object.keys(docs).map(function(id){
+      var v = docs[id]; return { id:id, data:function(){ return JSON.parse(JSON.stringify(v)); } }; }) };
+  }
+  function notify(){ setTimeout(function(){ var s = snapshot(); listeners.forEach(function(l){ try{ l(s); }catch(e){ console.error(e); } }); }, 0); }
+  window.addEventListener('storage', function(e){ if(e.key === K_DOCS){ docs = jget(K_DOCS, {}); notify(); } });
+
+  function enqueue(id, del){
+    queue[id] = {n:Date.now() + '.' + Math.random(), del:!!del};
+    saveQueue(); flush();
+  }
+  var collection = {
+    doc:function(id){ return {
+      set:async function(data){ docs[id] = clean(data); saveDocs(); enqueue(id, false); notify(); },
+      update:async function(data){ docs[id] = Object.assign({}, docs[id] || {}, clean(data)); saveDocs(); enqueue(id, false); notify(); },
+      delete:async function(){ delete docs[id]; saveDocs(); enqueue(id, true); notify(); }
+    }; },
+    onSnapshot:function(cb){ listeners.push(cb); notify(); return function(){ listeners = listeners.filter(function(l){ return l !== cb; }); }; }
+  };
+
+  /* ---------- IndexedDB: local copy of the photos ---------- */
+  var dbp = null;
+  function idb(){
+    if(dbp) return dbp;
+    dbp = new Promise(function(res, rej){
+      var r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = function(){ r.result.createObjectStore(STORE); };
+      r.onsuccess = function(){ res(r.result); };
+      r.onerror = function(){ rej(r.error); };
+    });
+    return dbp;
+  }
+  function tx(mode, fn){
+    return idb().then(function(db){ return new Promise(function(res, rej){
+      var t = db.transaction(STORE, mode), out = fn(t.objectStore(STORE));
+      t.oncomplete = function(){ res(out && out.result); };
+      t.onerror = function(){ var e = new Error('idb'); e.code = 'quota_or_state'; rej(e); };
+    }); });
+  }
+  function allBlobs(){
+    return idb().then(function(db){ return new Promise(function(res, rej){
+      var out = {}, t = db.transaction(STORE, 'readonly'), c = t.objectStore(STORE).openCursor();
+      c.onsuccess = function(){ var cur = c.result; if(cur){ out[cur.key] = cur.value; cur.continue(); } };
+      t.oncomplete = function(){ res(out); }; t.onerror = function(){ rej(t.error); };
+    }); });
+  }
+  var ready = allBlobs().then(function(all){ Object.keys(all).forEach(function(id){ urls[id] = URL.createObjectURL(all[id]); }); })
+                        .catch(function(e){ console.warn('photos unavailable', e); });
+  window.__blobUrl = function(id){ return urls[id] || ''; };
+
+  var assets = {
+    upload:async function(blob){
+      var id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      await tx('readwrite', function(s){ return s.put(blob, id); });
+      urls[id] = URL.createObjectURL(blob);
+      photoUp.push(id); saveQueue(); flush();
+      return {id:id};
+    },
+    delete:async function(id){
+      await tx('readwrite', function(s){ return s.delete(id); });
+      if(urls[id]){ URL.revokeObjectURL(urls[id]); delete urls[id]; }
+      photoUp = photoUp.filter(function(x){ return x !== id; });
+      if(photoDel.indexOf(id) < 0) photoDel.push(id);
+      saveQueue(); flush();
+    }
+  };
+
+  /* ---------- sending changes to the cloud ---------- */
+  var flushing = false, flushAgain = false;
+  async function flush(){
+    if(!session || !online()) return;
+    if(flushing){ flushAgain = true; return; }
+    flushing = true; setStatus('sync');
+    try{
+      // records, in chunks
+      var ids = Object.keys(queue);
+      for(var i = 0; i < ids.length; i += 100){
+        var part = ids.slice(i, i + 100), sent = {}, rows = part.map(function(id){
+          var q = queue[id]; sent[id] = q.n;
+          return {user_id:session.user_id, id:id, data:q.del ? {} : (docs[id] || {}), deleted:!!q.del};
+        });
+        var r = await api('/rest/v1/docs?on_conflict=user_id,id', {method:'POST',
+          headers:{'Content-Type':'application/json', Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify(rows)});
+        if(!r.ok) throw new Error('save ' + r.status + ' ' + (await r.text()));
+        part.forEach(function(id){ if(queue[id] && queue[id].n === sent[id]) delete queue[id]; });
+        saveQueue();
+      }
+      // photos: uploads
+      var ups = photoUp.slice();
+      for(var u = 0; u < ups.length; u++){
+        var blob = (await tx('readonly', function(s){ return s.get(ups[u]); }));
+        if(blob){
+          var pr = await api('/storage/v1/object/photos/' + session.user_id + '/' + ups[u], {method:'POST',
+            headers:{'Content-Type':blob.type || 'image/jpeg', 'x-upsert':'true'}, body:blob});
+          if(!pr.ok) throw new Error('photo ' + pr.status + ' ' + (await pr.text()));
+        }
+        photoUp = photoUp.filter(function(x){ return x !== ups[u]; }); saveQueue();
+      }
+      // photos: deletions
+      var dels = photoDel.slice();
+      for(var d = 0; d < dels.length; d++){
+        var dr = await api('/storage/v1/object/photos/' + session.user_id + '/' + dels[d], {method:'DELETE'});
+        if(!dr.ok && dr.status !== 404 && dr.status !== 400) throw new Error('photo delete ' + dr.status);
+        photoDel = photoDel.filter(function(x){ return x !== dels[d]; }); saveQueue();
+      }
+      setStatus('ok');
+    }catch(e){
+      console.warn('sync failed', e);
+      if(e && e.code === 'auth'){ setStatus('login'); }
+      else setStatus('error');
+    }finally{
+      flushing = false;
+      if(flushAgain){ flushAgain = false; setTimeout(flush, 0); }
+    }
+  }
+
+  /* ---------- getting changes from the cloud ---------- */
+  var pulling = false;
+  async function pull(){
+    if(!session || !online() || pulling) return;
+    pulling = true;
+    try{
+      var last = localStorage.getItem(K_LAST) || EPOCH, full = (last === EPOCH), maxTs = last, changed = false, remoteIds = {};
+      for(var page = 0; ; page++){
+        var r = await api('/rest/v1/docs?select=id,data,deleted,updated_at&updated_at=gt.' + encodeURIComponent(last) +
+                          '&order=updated_at.asc,id.asc&limit=1000&offset=' + (page * 1000));
+        if(!r.ok) throw new Error('pull ' + r.status);
+        var rows = await r.json();
+        rows.forEach(function(row){
+          remoteIds[row.id] = true;
+          if(row.updated_at > maxTs) maxTs = row.updated_at;
+          if(queue[row.id]) return;                       // we have a newer local change waiting
+          if(row.deleted){ if(row.id in docs){ delete docs[row.id]; changed = true; } }
+          else if(JSON.stringify(docs[row.id]) !== JSON.stringify(row.data)){ docs[row.id] = row.data; changed = true; }
+        });
+        if(rows.length < 1000) break;
+      }
+      if(full){
+        // first sync on this device: everything that exists only here goes up to the cloud
+        Object.keys(docs).forEach(function(id){ if(!remoteIds[id] && !queue[id]) queue[id] = {n:Date.now() + '.' + Math.random(), del:false}; });
+        var all = await allBlobs().catch(function(){ return {}; });
+        Object.keys(all).forEach(function(id){ if(photoUp.indexOf(id) < 0) photoUp.push(id); });
+        saveQueue();
+      }
+      localStorage.setItem(K_LAST, maxTs);
+      if(changed){ try{ saveDocs(); }catch(e){} }
+      await fetchMissingPhotos();
+      if(changed) notify();
+      flush();
+    }catch(e){
+      console.warn('pull failed', e);
+      if(e && e.code === 'auth') setStatus('login'); else setStatus('error');
+    }finally{ pulling = false; }
+  }
+  async function fetchMissingPhotos(){
+    var need = [];
+    Object.keys(docs).forEach(function(id){ var a = docs[id] && docs[id].asset; if(a && !urls[a]) need.push(String(a)); });
+    var got = false;
+    for(var i = 0; i < need.length; i++){
+      try{
+        var r = await api('/storage/v1/object/authenticated/photos/' + session.user_id + '/' + need[i]);
+        if(!r.ok) continue;
+        var blob = await r.blob();
+        await tx('readwrite', function(s){ return s.put(blob, need[i]); });
+        urls[need[i]] = URL.createObjectURL(blob); got = true;
+      }catch(e){ if(e && e.code === 'auth') throw e; }
+    }
+    if(got) notify();
+  }
+
+  /* ---------- status pill (top corner) ---------- */
+  var pill = null, status = 'ok';
+  function setStatus(s){ status = s; updatePill(); }
+  function updatePill(){
+    if(!pill) return;
+    var pending = Object.keys(queue).length + photoUp.length + photoDel.length;
+    var t = status === 'login' ? '☁ התחבר מחדש' : !online() ? '☁ לא מקוון' : status === 'error' ? '☁ בעיית סנכרון' :
+            (status === 'sync' || pending) ? '☁ מסנכרן…' : '☁ מסונכרן';
+    pill.textContent = t;
+    pill.style.color = (status === 'error' || status === 'login') ? '#ff9b8a' : '#9aa3ad';
+  }
+  function makePill(){
+    pill = document.createElement('button'); pill.type = 'button';
+    pill.setAttribute('style', 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:6px;z-index:60;font:11px/1 system-ui,sans-serif;' +
+      'background:rgba(13,15,18,.75);border:1px solid #2a2f36;border-radius:10px;padding:4px 8px;cursor:pointer');
+    pill.onclick = function(){
+      if(status === 'login'){ doLogout(true); return; }
+      var pending = Object.keys(queue).length + photoUp.length;
+      var msg = (session && session.email ? session.email + '\n' : '') + 'להתנתק מהחשבון במכשיר הזה?' +
+        (pending ? '\n\nשים לב: יש ' + pending + ' שינויים שעדיין לא סונכרנו והם יימחקו.' : '\nהנתונים נשארים בענן.');
+      if(window.confirm(msg)) doLogout(false);
+    };
+    document.body.appendChild(pill); updatePill();
+  }
+  async function doLogout(keepLocal){
+    if(!keepLocal){
+      try{ await tx('readwrite', function(s){ return s.clear(); }); }catch(e){}
+      [K_DOCS, K_QUEUE, K_LAST, K_PUP, K_PDEL].forEach(function(k){ localStorage.removeItem(k); });
+    }
+    localStorage.removeItem(K_SESSION);
+    location.reload();
+  }
+
+  /* ---------- login screen ---------- */
+  function showLogin(){
+    return new Promise(function(resolve){
+      var box = document.createElement('div');
+      box.setAttribute('style', 'position:fixed;inset:0;z-index:100;background:#0d0f12;display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl');
+      box.innerHTML =
+        '<form style="width:100%;max-width:340px;color:#e8eaed;font-family:system-ui,sans-serif">' +
+        '<h1 style="font-size:24px;margin:0 0 6px">Noam\'s Progress</h1>' +
+        '<p style="color:#9aa3ad;margin:0 0 18px;font-size:14px">התחברות לאזור האישי</p>' +
+        '<input id="np-em" type="email" autocomplete="username" placeholder="מייל" required style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border-radius:10px;border:1px solid #2a2f36;background:#16191d;color:#fff;font-size:16px;direction:ltr">' +
+        '<input id="np-pw" type="password" autocomplete="current-password" placeholder="סיסמה" required style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border-radius:10px;border:1px solid #2a2f36;background:#16191d;color:#fff;font-size:16px;direction:ltr">' +
+        '<button type="submit" style="width:100%;padding:12px;border:0;border-radius:10px;background:#c8ff3d;color:#0d0f12;font-weight:700;font-size:16px;cursor:pointer">כניסה</button>' +
+        '<p id="np-err" style="color:#ff9b8a;font-size:14px;min-height:20px;margin:10px 0 0"></p></form>';
+      document.body.appendChild(box);
+      var f = box.querySelector('form'), err = box.querySelector('#np-err'), btn = box.querySelector('button');
+      f.onsubmit = async function(ev){
+        ev.preventDefault(); err.style.color = '#9aa3ad'; err.textContent = 'מתחבר…'; btn.disabled = true;
+        try{
+          var r = await fetch(SB_URL + '/auth/v1/token?grant_type=password', {method:'POST',
+            headers:{apikey:SB_KEY, 'Content-Type':'application/json'},
+            body:JSON.stringify({email:box.querySelector('#np-em').value.trim(), password:box.querySelector('#np-pw').value})});
+          if(r.status === 400 || r.status === 401){ err.style.color = '#ff9b8a'; err.textContent = 'מייל או סיסמה שגויים.'; btn.disabled = false; return; }
+          if(r.status === 429){ err.style.color = '#ff9b8a'; err.textContent = 'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.'; btn.disabled = false; return; }
+          if(!r.ok) throw new Error('login ' + r.status);
+          setSession(await r.json());
+          err.textContent = 'נכנסת! טוען נתונים…';
+          box.remove(); resolve();
+        }catch(e){ console.error(e); err.style.color = '#ff9b8a'; err.textContent = 'שגיאה: ' + (e && e.message ? e.message : e); btn.disabled = false; }
+      };
+    });
+  }
+
+  /* ---------- the interface the page expects ---------- */
+  var downloads = { save:async function(o){ download(o.filename, o.data); } };
+  function download(filename, data, type){
+    var b = data instanceof Blob ? data : new Blob([data], {type:type || 'text/plain;charset=utf-8'});
+    var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = filename;
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  var started = false;
+  async function start(){
+    if(started) return; started = true;
+    if(!session) await showLogin();
+    makePill();
+    if(online()){
+      try{ await pull(); }catch(e){}
+    }
+    await ready;
+    setInterval(function(){ if(!document.hidden){ pull(); } }, 30000);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden){ pull(); flush(); } });
+    window.addEventListener('online', function(){ updatePill(); pull(); flush(); });
+    window.addEventListener('offline', updatePill);
+    flush();
+  }
+
+  window.claude = {
+    use:async function(name){
+      if(name === 'user'){ await start(); return { id:async function(){ return session.user_id; } }; }
+      if(name === 'db') return { collection:function(){ return collection; } };
+      if(name === 'assets') return assets;
+      if(name === 'downloads') return downloads;
+      throw new Error('unknown capability ' + name);
+    }
+  };
+
+  /* ---------- manual backup file (still available as a safety copy) ---------- */
+  function blobToDataUrl(b){ return new Promise(function(res){ var r = new FileReader(); r.onload = function(){ res(r.result); }; r.readAsDataURL(b); }); }
+  window.__exportBackup = async function(){
+    var all = await allBlobs().catch(function(){ return {}; }), photos = {};
+    for(var id in all) photos[id] = await blobToDataUrl(all[id]);
+    var out = {app:'noams-progress', format:1, exported:new Date().toISOString(), docs:docs, photos:photos};
+    var d = new Date(), stamp = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    download('noams-progress-backup-' + stamp + '.json', JSON.stringify(out), 'application/json');
+  };
+  window.__importBackup = function(){
+    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json';
+    inp.onchange = async function(){
+      var f = inp.files && inp.files[0]; if(!f) return;
+      try{
+        var data = JSON.parse(await f.text());
+        if(!data || data.app !== 'noams-progress' || typeof data.docs !== 'object') throw new Error('bad');
+        if(!window.confirm('הייבוא ימזג את הקובץ עם הנתונים הקיימים ויעלה הכל לענן. רשומות עם אותו מזהה יוחלפו בגרסה שבקובץ. להמשיך?')) return;
+        var ph = data.photos || {};
+        for(var id in ph){
+          var blob = await (await fetch(ph[id])).blob();
+          await tx('readwrite', function(s){ return s.put(blob, id); });
+          if(photoUp.indexOf(id) < 0) photoUp.push(id);
+        }
+        Object.keys(data.docs).forEach(function(id){ docs[id] = data.docs[id]; queue[id] = {n:Date.now() + '.' + Math.random(), del:false}; });
+        saveDocs(); saveQueue();
+        location.reload();
+      }catch(e){ window.alert('הקובץ לא תקין או שאין מספיק מקום. לא שונה דבר.'); }
+    };
+    inp.click();
+  };
+})();
+
+</script>
+<script>
+/* ---------- exercise demo animations (stick figure, canvas) ---------- */
+var Demo = (function(){
+  var L = {torso:60, neck:16, head:10, ua:32, fa:30, th:42, sh:42, foot:12};
+  var FLOOR = 200;
+  function dir(a){ var r = a*Math.PI/180; return [Math.sin(r), Math.cos(r)]; }
+  function add(p, a, len){ var d = dir(a); return [p[0]+d[0]*len, p[1]+d[1]*len]; }
+  function plus(p, q){ return [p[0]+q[0], p[1]+q[1]]; }
+  // Two-bone inverse kinematics: returns [middle joint, end point].
+  function ik(s, t, l1, l2, bend){
+    var dx = t[0]-s[0], dy = t[1]-s[1];
+    var d = Math.hypot(dx, dy);
+    d = Math.max(Math.abs(l1-l2)+0.5, Math.min(l1+l2-0.5, d));
+    var a = Math.acos((l1*l1 + d*d - l2*l2) / (2*l1*d));
+    var base = Math.atan2(dy, dx), ang = base + bend*a;
+    return [[s[0]+Math.cos(ang)*l1, s[1]+Math.sin(ang)*l1], [s[0]+Math.cos(base)*d, s[1]+Math.sin(base)*d]];
+  }
+  function limb(start, spec, l1, l2, ref){
+    if(spec.t || spec.rt){
+      var t = spec.t || plus(ref, spec.rt);
+      return ik(start, t, l1, l2, spec.b || 1);
+    }
+    var m = add(start, spec.u, l1);
+    return [m, add(m, spec.f, l2)];
+  }
+  function lerp(a, b, k){
+    if(typeof a === 'number') return a + (b - a)*k;
+    if(Array.isArray(a)) return a.map(function(v, i){ return lerp(v, b[i], k); });
+    if(a && typeof a === 'object'){ var o = {}; Object.keys(a).forEach(function(key){ o[key] = (key in b) ? lerp(a[key], b[key], k) : a[key]; }); return o; }
+    return a;
+  }
+
+  // Each pattern: start pose (a), end pose (b), props, highlighted parts.
+  var P = {
+    bench:{label:'לחיצת חזה (שכיבה)', props:['bench','bar'], hl:['arm'],
+      a:{hip:[130,150],torso:90,us:.55,arm:{t:[196,134],b:-1},leg:{t:[92,198],b:-1}},
+      b:{hip:[130,150],torso:90,us:1,arm:{t:[193,88],b:-1},leg:{t:[92,198],b:-1}}},
+    incline:{label:'לחיצה בשיפוע', props:['inclineBench','db'], hl:['arm'],
+      a:{hip:[128,160],torso:122,us:.6,arm:{t:[192,114],b:-1},leg:{t:[92,198],b:-1}},
+      b:{hip:[128,160],torso:122,us:1,arm:{t:[198,64],b:-1},leg:{t:[92,198],b:-1}}},
+    fly:{label:'פרפר (מבט מלפנים)', view:'front', props:['cablesFront'], hl:['arm'],
+      a:{hip:[160,116],arm:{u:105,f:98},leg:{u:6,f:2}},
+      b:{hip:[160,116],arm:{u:-15,f:-30},leg:{u:6,f:2}}},
+    pushup:{label:'שכיבות סמיכה', props:[], hl:['arm','torso'],
+      a:{hip:[140,146],torso:95,arm:{t:[206,198],b:1},leg:{t:[62,196],b:1}},
+      b:{hip:[140,172],torso:93,arm:{t:[206,198],b:1},leg:{t:[62,196],b:1}}},
+    pullup:{label:'מתח', props:['pullbar'], hl:['arm','torso'], noFloor:true,
+      a:{hip:[172,162],torso:180,arm:{t:[178,42],b:1},leg:{u:15,f:-75}},
+      b:{hip:[168,106],torso:180,arm:{t:[178,42],b:1},leg:{u:15,f:-75}}},
+    row:{label:'חתירה', props:['bar'], hl:['arm','torso'],
+      a:{hip:[150,124],torso:118,arm:{t:[206,154],b:1},leg:{t:[160,198],b:-1}},
+      b:{hip:[150,124],torso:118,arm:{t:[176,126],b:1},leg:{t:[160,198],b:-1}}},
+    pulldown:{label:'משיכה לחזה (פולי)', props:['seat','cableTop'], hl:['arm','torso'],
+      a:{hip:[150,152],torso:186,arm:{t:[156,28],b:1},leg:{u:90,f:0}},
+      b:{hip:[150,152],torso:192,arm:{t:[160,90],b:1},leg:{u:90,f:0}}},
+    deadlift:{label:'דדליפט', props:['bar'], hl:['torso','leg'],
+      a:{hip:[135,146],torso:128,arm:{t:[184,176],b:1},leg:{t:[176,198],b:-1}},
+      b:{hip:[160,116],torso:180,arm:{t:[166,116],b:1},leg:{t:[170,198],b:-1}}},
+    ohp:{label:'לחיצת כתפיים', props:['stool','db'], hl:['arm'],
+      a:{hip:[150,152],torso:180,arm:{t:[164,84],b:1},leg:{u:90,f:0}},
+      b:{hip:[150,152],torso:180,arm:{t:[156,30],b:1},leg:{u:90,f:0}}},
+    lateral:{label:'הרמות צד (מבט מלפנים)', view:'front', props:['dbFront'], hl:['arm'],
+      a:{hip:[160,116],arm:{u:12,f:10},leg:{u:4,f:0}},
+      b:{hip:[160,116],arm:{u:88,f:84},leg:{u:4,f:0}}},
+    reardelt:{label:'הרמות אחוריות (מבט מלפנים)', view:'front', props:['dbFront'], hl:['arm'], tl:.62,
+      a:{hip:[160,116],arm:{u:6,f:4},leg:{u:4,f:-4}},
+      b:{hip:[160,116],arm:{u:78,f:76},leg:{u:4,f:-4}}},
+    curl:{label:'כפיפת מרפקים', props:['db'], hl:['arm'],
+      a:{hip:[160,116],torso:180,arm:{u:2,f:4},leg:{u:0,f:0}},
+      b:{hip:[160,116],torso:180,arm:{u:6,f:160},leg:{u:0,f:0}}},
+    ezcurl:{label:'כפיפת מרפקים עם מוט', props:['barSmall'], hl:['arm'],
+      a:{hip:[160,116],torso:180,arm:{u:2,f:4},leg:{u:0,f:0}},
+      b:{hip:[160,116],torso:180,arm:{u:6,f:160},leg:{u:0,f:0}}},
+    pushdown:{label:'פשיטת מרפק בפולי', props:['cableHigh'], hl:['arm'],
+      a:{hip:[158,116],torso:172,arm:{u:10,f:150},leg:{u:0,f:0}},
+      b:{hip:[158,116],torso:172,arm:{u:6,f:4},leg:{u:0,f:0}}},
+    dips:{label:'מקבילים', props:['dipbars'], hl:['arm'], noFloor:true,
+      a:{hip:[164,118],torso:180,arm:{t:[170,120],b:1},leg:{u:12,f:-50}},
+      b:{hip:[160,152],torso:184,arm:{t:[170,120],b:1},leg:{u:12,f:-50}}},
+    french:{label:'לחיצה צרפתית', props:['bench','barSmall'], hl:['arm'],
+      a:{hip:[130,150],torso:90,arm:{u:166,f:168},leg:{t:[92,198],b:-1}},
+      b:{hip:[130,150],torso:90,arm:{u:166,f:70},leg:{t:[92,198],b:-1}}},
+    chestpress:{label:'לחיצת חזה במכונה', props:['seat','backpad','db'], hl:['arm'],
+      a:{hip:[150,152],torso:180,arm:{t:[170,104],b:1},leg:{u:90,f:0}},
+      b:{hip:[150,152],torso:180,arm:{t:[210,96],b:1},leg:{u:90,f:0}}},
+    machinerow:{label:'חתירה במכונה', props:['seat','backpad','db'], hl:['arm','torso'],
+      a:{hip:[150,152],torso:178,arm:{t:[208,100],b:1},leg:{u:90,f:0}},
+      b:{hip:[150,152],torso:184,arm:{t:[158,112],b:-1},leg:{u:90,f:0}}},
+    pecdeck:{label:'פרפר במכונה (מבט מלפנים)', view:'front', props:[], hl:['arm'],
+      a:{hip:[160,116],arm:{u:80,f:165},leg:{u:4,f:0}},
+      b:{hip:[160,116],arm:{u:38,f:172},leg:{u:4,f:0}}},
+    conccurl:{label:'כפיפה עם תמיכה על הברך', props:['seat','db'], hl:['arm'],
+      a:{hip:[150,152],torso:128,arm:{u:15,f:5},leg:{u:90,f:0}},
+      b:{hip:[150,152],torso:128,arm:{u:15,f:-150},leg:{u:90,f:0}}},
+    shrug:{label:'כתפות (שרוגס)', view:'front', props:['dbFront'], hl:['arm'],
+      a:{hip:[160,116],lift:0,arm:{u:6,f:4},leg:{u:4,f:0}},
+      b:{hip:[160,116],lift:9,arm:{u:6,f:4},leg:{u:4,f:0}}},
+    squat:{label:'סקוואט', props:['backBar'], hl:['leg'],
+      a:{hip:[150,116],torso:178,arm:{rt:[8,-2],b:1},leg:{t:[162,198],b:-1}},
+      b:{hip:[124,160],torso:144,arm:{rt:[8,-2],b:1},leg:{t:[162,198],b:-1}}},
+    legpress:{label:'לחיצת רגליים', props:['pressSeat','platform'], hl:['leg'],
+      a:{hip:[110,162],torso:222,arm:{u:40,f:80},leg:{t:[158,126],b:-1}},
+      b:{hip:[110,162],torso:222,arm:{u:40,f:80},leg:{t:[196,100],b:-1}}},
+    legcurl:{label:'כפיפת ברך', props:['proneBench','pad'], hl:['leg'],
+      a:{hip:[140,148],torso:90,arm:{u:50,f:60},leg:{u:-90,f:-90}},
+      b:{hip:[140,148],torso:90,arm:{u:50,f:60},leg:{u:-90,f:-172}}},
+    legext:{label:'פשיטת ברך', props:['seat','pad'], hl:['leg'],
+      a:{hip:[150,152],torso:178,arm:{u:15,f:30},leg:{u:90,f:2}},
+      b:{hip:[150,152],torso:178,arm:{u:15,f:30},leg:{u:90,f:84}}},
+    calf:{label:'הרמות עקבים', props:['db'], hl:['leg'], toe:[178,199],
+      a:{hip:[162,115],torso:180,arm:{u:0,f:0},leg:{t:[162,196],b:-1}},
+      b:{hip:[166,103],torso:180,arm:{u:0,f:0},leg:{t:[166,184],b:-1}}},
+    hipthrust:{label:'היפ ת\'אסט', props:['lowBench','hipBar'], hl:['leg','torso'],
+      a:{hip:[152,182],torso:-132,arm:{ht:[4,-6],b:1},leg:{t:[202,198],b:-1}},
+      b:{hip:[162,142],torso:-95,arm:{ht:[4,-6],b:1},leg:{t:[202,198],b:-1}}},
+    plank:{label:'פלאנק (החזקה)', props:[], hl:['torso'],
+      a:{hip:[140,170],torso:93,arm:{t:[230,197],b:1},leg:{t:[60,196],b:1}},
+      b:{hip:[140,166],torso:93,arm:{t:[230,197],b:1},leg:{t:[60,196],b:1}}},
+    hangraise:{label:'הרמות רגליים בתלייה', props:['pullbar'], hl:['leg'], noFloor:true,
+      a:{hip:[172,162],torso:180,arm:{t:[176,42],b:1},leg:{u:6,f:-28}},
+      b:{hip:[172,162],torso:180,arm:{t:[176,42],b:1},leg:{u:88,f:92}}}
+  };
+
+  function pose(p, k){ return lerp(p.a, p.b, k); }
+
+  function draw(ctx, key, k, colors){
+    var p = P[key]; if(!p) return;
+    var s = pose(p, k), c = colors;
+    ctx.clearRect(0, 0, 320, 232);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    function line(a, b, w, col){ ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+    function circle(pt, r, fill, stroke, w){ ctx.beginPath(); ctx.arc(pt[0], pt[1], r, 0, Math.PI*2); if(fill){ ctx.fillStyle = fill; ctx.fill(); } if(stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = w || 2; ctx.stroke(); } }
+    function rect(x, y, w, h, fill){ ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
+    function col(part){ return p.hl.indexOf(part) !== -1 ? c.accent : c.body; }
+    function plate(pt, r){ circle(pt, r, c.prop, c.propEdge, 3); circle(pt, 3, c.propEdge); }
+
+    // floor
+    if(!p.noFloor) line([10, FLOOR+2], [310, FLOOR+2], 2, c.line);
+
+    var J = {};
+    if(p.view === 'front'){
+      var hip = s.hip, tl = L.torso*(p.tl || 1);
+      var neck = [hip[0], hip[1]-tl];
+      J.head = [neck[0], neck[1]-L.neck];
+      var sides = [1, -1];
+      J.hands = []; J.elbows = [];
+      sides.forEach(function(sd){
+        var sh = [neck[0]+sd*16, neck[1]+4-(s.lift||0)];
+        var e = add(sh, s.arm.u, L.ua); e = [sh[0] + (e[0]-sh[0])*sd, e[1]];
+        var hnd = add(e, s.arm.f, L.fa); hnd = [e[0] + (hnd[0]-e[0])*sd, hnd[1]];
+        J.hands.push(hnd); J.elbows.push([sh, e, hnd]);
+      });
+      // props behind
+      if(p.props.indexOf('cablesFront') !== -1){
+        [[28,22],[292,22]].forEach(function(anchor, i){ circle(anchor, 6, null, c.propEdge, 3); line(anchor, J.hands[i === 0 ? 1 : 0], 1.5, c.propEdge); });
+      }
+      sides.forEach(function(sd){
+        var hp = [hip[0]+sd*9, hip[1]];
+        var kn = add(hp, s.leg.u, L.th); kn = [hp[0] + (kn[0]-hp[0])*sd, kn[1]];
+        var an = add(kn, s.leg.f, L.sh); an = [kn[0] + (an[0]-kn[0])*sd, an[1]];
+        line(hp, kn, 8, col('leg')); line(kn, an, 7, col('leg'));
+        line(an, [an[0]+sd*8, an[1]], 6, col('leg'));
+      });
+      line(hip, neck, 10, col('torso'));
+      line([neck[0]-16, neck[1]+4-(s.lift||0)], [neck[0]+16, neck[1]+4-(s.lift||0)], 8, col('torso'));
+      line([hip[0]-9, hip[1]], [hip[0]+9, hip[1]], 8, col('torso'));
+      J.elbows.forEach(function(a){ line(a[0], a[1], 7, col('arm')); line(a[1], a[2], 6, col('arm')); });
+      circle(J.head, L.head, c.body);
+      if(p.props.indexOf('dbFront') !== -1) J.hands.forEach(function(hn){ line([hn[0]-9, hn[1]], [hn[0]+9, hn[1]], 4, c.propEdge); circle([hn[0]-9, hn[1]], 5, c.prop, c.propEdge, 2); circle([hn[0]+9, hn[1]], 5, c.prop, c.propEdge, 2); });
+      return;
+    }
+
+    // side view
+    var hipS = s.hip;
+    var shS = add(hipS, s.torso, L.torso);
+    var head = add(shS, s.torso, L.neck);
+    var arm = limb(shS, s.arm.ht ? {t:plus(hipS, s.arm.ht), b:s.arm.b} : s.arm, L.ua*(s.us || 1), L.fa, shS);
+    var leg = limb(hipS, s.leg, L.th, L.sh, hipS);
+    var toe = p.toe || add(leg[1], 90, L.foot);
+    var pr = p.props;
+
+    // props behind the body
+    if(pr.indexOf('bench') !== -1){ rect(70, 156, 150, 8, c.prop); rect(80, 164, 6, 36, c.prop); rect(205, 164, 6, 36, c.prop); }
+    if(pr.indexOf('proneBench') !== -1){ rect(90, 154, 150, 8, c.prop); rect(100, 162, 6, 38, c.prop); rect(225, 162, 6, 38, c.prop); }
+    if(pr.indexOf('inclineBench') !== -1){ line([112,170], add(shS, s.torso+90, -8), 9, c.prop); rect(100, 166, 50, 8, c.prop); rect(118, 174, 6, 26, c.prop); }
+    if(pr.indexOf('seat') !== -1 || pr.indexOf('stool') !== -1){ rect(118, 156, 60, 8, c.prop); rect(144, 164, 8, 36, c.prop); }
+    if(pr.indexOf('backpad') !== -1){ line([138,160],[138,84], 9, c.prop); }
+    if(pr.indexOf('lowBench') !== -1){ rect(58, 138, 54, 10, c.prop); rect(64, 148, 6, 52, c.prop); rect(100, 148, 6, 52, c.prop); }
+    if(pr.indexOf('pressSeat') !== -1){ line([88,170],[140,170], 9, c.prop); line([88,170], add(hipS, s.torso, 64), 9, c.prop); rect(108, 174, 8, 26, c.prop); }
+    if(pr.indexOf('pullbar') !== -1){ line([120,40],[240,40], 5, c.propEdge); line([236,40],[236,228], 4, c.prop); }
+    if(pr.indexOf('dipbars') !== -1){ var hy = arm[1][1]; line([arm[1][0]-26, hy+3],[arm[1][0]+20, hy+3], 5, c.propEdge); line([arm[1][0]+18, hy+3],[arm[1][0]+18, FLOOR], 4, c.prop); }
+    if(pr.indexOf('cableTop') !== -1){ circle([arm[1][0], 8], 6, null, c.propEdge, 3); line([arm[1][0], 14], arm[1], 1.5, c.propEdge); }
+    if(pr.indexOf('cableHigh') !== -1){ circle([214, 12], 6, null, c.propEdge, 3); line([214, 12], arm[1], 1.5, c.propEdge); }
+    if(pr.indexOf('platform') !== -1){ var an = leg[1]; line(plus(an, [-10,-14]), plus(an, [12,16]), 8, c.prop); }
+
+    // body
+    line(hipS, leg[0], 9, col('leg')); line(leg[0], leg[1], 8, col('leg')); line(leg[1], toe, 6, col('leg'));
+    line(hipS, shS, 11, col('torso'));
+    circle(head, L.head, c.body);
+    line(shS, arm[0], 8, col('arm')); line(arm[0], arm[1], 7, col('arm'));
+
+    // props in front
+    if(pr.indexOf('bar') !== -1) plate(arm[1], 16);
+    if(pr.indexOf('barSmall') !== -1) plate(arm[1], 9);
+    if(pr.indexOf('db') !== -1){ circle(arm[1], 7, c.prop, c.propEdge, 3); }
+    if(pr.indexOf('backBar') !== -1) plate(plus(shS, [-4, -4]), 16);
+    if(pr.indexOf('hipBar') !== -1) plate(plus(hipS, [2, -14]), 14);
+    if(pr.indexOf('pad') !== -1) circle(add(leg[1], s.leg.f || 0, -4), 6, c.prop, c.propEdge, 2);
+  }
+
+  function labels(){ return Object.keys(P).map(function(k){ return [k, P[k].label]; }); }
+
+  // Plays one pattern in a canvas; 2 s per full repetition. Returns a stop function.
+  function play(canvas, key, colors){
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = 320*dpr; canvas.height = 232*dpr;
+    var ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var raf = 0, start = performance.now(), paused = false, pausedAt = 0;
+    function frame(now){
+      var t = ((now - start) % 2000) / 2000;
+      var k = (1 - Math.cos(t*Math.PI*2)) / 2;
+      draw(ctx, key, k, colors);
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    return {
+      stop: function(){ cancelAnimationFrame(raf); },
+      toggle: function(){
+        if(paused){ start += performance.now() - pausedAt; raf = requestAnimationFrame(frame); }
+        else { pausedAt = performance.now(); cancelAnimationFrame(raf); }
+        paused = !paused; return paused;
+      }
+    };
+  }
+  return {draw:draw, play:play, labels:labels, has:function(k){ return !!P[k]; }};
+})();
+(function(){
+'use strict';
+
+/* ---------- constants ---------- */
+var MUSCLES = ['חזה','גב','כתפיים','יד קדמית','יד אחורית','רגליים','ישבן','בטן','טרפזים'];
+
+// Starter exercises: [id, name, muscle, how-to, demo animation, key tip].
+// Ids are fixed so seeding twice never creates duplicates.
+var SEED = [
+ ['01','לחיצת חזה במוט','חזה','שכיבה על ספסל ישר. מורידים את המוט באיטיות עד לחזה ודוחפים למעלה עד יישור הידיים.','bench','שכמות צמודות לספסל וכפות רגליים על הרצפה.'],
+ ['02','לחיצת חזה בשיפוע עם דאמבלים','חזה','ספסל בשיפוע קל. דוחפים את הדאמבלים למעלה ומורידים לגובה החזה העליון.','incline','שיפוע של 30 עד 45 מעלות מספיק. אל תנעל את המרפקים למעלה.'],
+ ['03','פרפר בכבלים','חזה','עומדים בין שני פולים גבוהים. מקרבים את הידיים לפנים עם מרפקים מעט כפופים וסוחטים את החזה.','fly','המרפקים כפופים מעט ונשארים באותה זווית לאורך כל התנועה.'],
+ ['04','שכיבות סמיכה','חזה','גוף ישר כמו קרש. יורדים עד שהחזה כמעט נוגע ברצפה ודוחפים חזרה.','pushup','אל תיתן לאגן לצנוח. מרפקים בזווית של כ-45 מעלות מהגוף.'],
+ ['05','מתח (ידיים רחבות)','גב','תלייה במוט. מושכים את הגוף עד שהסנטר מעל המוט ויורדים בשליטה.','pullup','בלי תנופה. מתחילים כל חזרה מתלייה מלאה.'],
+ ['06','חתירה במוט','גב','גוף מוטה קדימה וגב ישר. מושכים את המוט לבטן התחתונה ומקרבים את השכמות.','row','גב ישר לאורך כל הסט. אל תעגל את הגב התחתון.'],
+ ['07','משיכת פולי עליון','גב','בישיבה. מושכים את הידית לחזה העליון ומובילים עם המרפקים, לא עם היד.','pulldown','לא מושכים מאחורי הראש. נשענים אחורה רק מעט.'],
+ ['08','דדליפט','גב','המוט על הרצפה מול הרגליים. גב ישר, מרימים עם הרגליים והישבן עד עמידה זקופה.','deadlift','המוט צמוד לרגליים כל הזמן. אם הגב מתעגל, המשקל כבד מדי.'],
+ ['09','לחיצת כתפיים בישיבה עם דאמבלים','כתפיים','דוחפים את הדאמבלים מגובה האוזניים ישר למעלה, בלי לקשת את הגב.','ohp','בטן אסופה, והגב התחתון צמוד למשענת.'],
+ ['10','הרמות צד','כתפיים','דאמבלים בצד הגוף. מרימים לצדדים עד גובה הכתפיים עם מרפק מעט כפוף.','lateral','משקל קל ושליטה. לא מרימים מעל גובה הכתפיים.'],
+ ['11','הרמות אחוריות','כתפיים','גוף מוטה קדימה. מרימים דאמבלים לצדדים ומכווצים את החלק האחורי של הכתף.','reardelt','בלי תנופה. חושבים על פתיחה לצדדים ולא על משיכה אחורה.'],
+ ['12','סלסול דאמבלים','יד קדמית','עומדים עם דאמבלים. מכופפים את המרפק למעלה בלי להניע את הגוף ומורידים לאט.','curl','המרפקים צמודים לגוף ולא זזים קדימה.'],
+ ['13','סלסול מוט EZ','יד קדמית','אחיזה ברוחב הכתפיים. מרימים את המוט לכתפיים והמרפקים צמודים לגוף.','ezcurl','לא מטים את הגוף אחורה כדי להרים.'],
+ ['14','פשיטת מרפק בפולי','יד אחורית','פולי גבוה. מרפקים צמודים לגוף, דוחפים את הידית מטה עד יישור מלא.','pushdown','רק האמה זזה. הכתפיים והמרפקים נשארים במקום.'],
+ ['15','מקבילים','יד אחורית','תלייה על מקבילים. יורדים עם גוף זקוף ודוחפים חזרה למעלה.','dips','יורדים עד זווית של 90 מעלות במרפק, לא יותר.'],
+ ['16','לחיצה צרפתית','יד אחורית','שכיבה על ספסל. מורידים מוט EZ אל המצח בכיפוף מרפקים ומיישרים חזרה.','french','המרפקים מכוונים לתקרה ולא נפתחים לצדדים.'],
+ ['17','סקוואט','רגליים','מוט על הגב העליון. יורדים עד שהירכיים מקבילות לרצפה ודוחפים עם העקבים.','squat','ברכיים בכיוון האצבעות ועקבים על הרצפה.'],
+ ['18','לחיצת רגליים במכונה','רגליים','דוחפים את הפלטפורמה עם כל כף הרגל, בלי לנעול את הברכיים בסוף.','legpress','הגב התחתון נשאר צמוד למושב גם בתחתית התנועה.'],
+ ['19','כפיפת ברך שכיבה','רגליים','במכונה. מכופפים את הברכיים ומקרבים את העקבים לישבן, מורידים לאט.','legcurl','האגן צמוד לספסל. הירידה איטית.'],
+ ['20','פשיטת ברך','רגליים','בישיבה במכונה. מיישרים את הרגליים ומחזיקים רגע למעלה.','legext','עצירה קצרה למעלה. לא זורקים את המשקל.'],
+ ['21','הרמות עקבים בעמידה','רגליים','עומדים על קצות האצבעות, עולים גבוה ככל האפשר ויורדים לאט (שוקיים).','calf','טווח תנועה מלא: למטה עד מתיחה ולמעלה עד הסוף.'],
+ ['22','היפ ת\'אסט','ישבן','גב עליון נשען על ספסל. דוחפים את האגן למעלה עם מוט ומכווצים את הישבן.','hipthrust','הסנטר מעט למטה, ולא מקשתים את הגב למעלה.'],
+ ['23','פלאנק','בטן','תמיכה על האמות, גוף בקו ישר. מחזיקים 30 עד 60 שניות בלי ליפול באגן.','plank','מכווצים ישבן ובטן, ונושמים כרגיל.'],
+ ['24','הרמות רגליים בתלייה','בטן','תלייה במוט. מרימים רגליים ישרות לגובה האגן ויורדים בשליטה.','hangraise','בלי תנופה. מורידים את הרגליים לאט.'],
+ ['25','לחיצת חזה במכונה','חזה','יושבים עם הגב צמוד למשענת והידיות בגובה החזה. דוחפים קדימה עד יישור כמעט מלא וחוזרים לאט.','chestpress','הכתפיים למטה ואחורה, והגב לא מתנתק מהמשענת.'],
+ ['26','פרפר במכונה','חזה','יושבים עם הגב צמוד. המרפקים כפופים והאמות על הפדים. מקרבים את הפדים לפנים וסוחטים את החזה, וחוזרים לאט.','pecdeck','לא מושכים אחורה יותר מדי בפתיחה, כדי לא לעמיס על הכתף.'],
+ ['27','חתירה במכונה (יד יד)','גב','יושבים עם החזה על הפד. מושכים ידית אחת אל הבטן, מקרבים את השכמה ומחזירים לאט. אחר כך עוברים ליד השנייה.','machinerow','מובילים עם המרפק ולא עם כף היד, ועושים אותו מספר חזרות לכל יד.'],
+ ['28','פשיטת מרפקים במוט','יד אחורית','פולי גבוה עם מוט ישר. מרפקים צמודים לגוף, דוחפים את המוט מטה עד יישור מלא וחוזרים לאט.','pushdown','הכתפיים והמרפקים נשארים במקום, רק האמה זזה.'],
+ ['29','כפיפת מרפקים עם תמיכה על הברך','יד קדמית','יושבים על ספסל וגוף מוטה קדימה. המרפק נשען על הברך מבפנים, מכופפים אותו עם דאמבל ויורדים לאט. מחליפים יד.','conccurl','המרפק נשאר צמוד לברך ובלי תנופה.'],
+ ['30','פטישים בעמידה','יד קדמית','עומדים עם דאמבלים באחיזה ניטרלית (כפות הידיים פונות זו לזו). מכופפים את המרפק למעלה ויורדים לאט, יד ביד או שתיהן יחד.','curl','האגודל כלפי מעלה לאורך כל התנועה והמרפקים צמודים.'],
+ ['31','כתפות בעמידה (שרוגס)','טרפזים','עומדים עם דאמבלים בידיים ישרות. מרימים את הכתפיים לכיוון האוזניים, עוצרים רגע ויורדים לאט.','shrug','מרימים ישר למעלה, בלי לסובב את הכתפיים ובלי לכופף את המרפקים.']
+];
+
+// Current plan. Each item points to a library exercise (ex) when one exists.
+// sets = working weights in kg, from first set to last.
+var PLAN = [
+ {id:'plan_1', order:1, title:'חזה, גב, יד אחורית, בטן', items:[
+   {label:'משיכה בפולי עליון, אחיזה רחבה', ex:'ex_seed_07', sets:[32,39,45]},
+   {label:'לחיצת חזה במכונה', ex:'ex_seed_25', sets:[27,32,36]},
+   {label:'חתירה במכונה, יד יד', ex:'ex_seed_27', sets:[20,25,35]},
+   {label:'פרפר במכונה', ex:'ex_seed_26', sets:[]},
+   {label:'פשיטת מרפקים במוט', ex:'ex_seed_28', sets:[]},
+   {label:'מקבילים, יד יד', ex:'ex_seed_15', sets:[32,50]},
+   {label:'בטן', ex:'', sets:[]}]},
+ {id:'plan_2', order:2, title:'רגליים, כתפיים, יד קדמית, טרפזים', items:[
+   {label:'פשיטת ברכיים במכונה', ex:'ex_seed_20', sets:[50,64]},
+   {label:'כפיפת ברכיים במכונה', ex:'ex_seed_19', sets:[41,50]},
+   {label:'תאומים', ex:'ex_seed_21', sets:[15,20,25]},
+   {label:'כפיפת מרפקים, יד על הברך', ex:'ex_seed_29', sets:[8]},
+   {label:'פטישים בעמידה, יד יד', ex:'ex_seed_30', sets:[10]},
+   {label:'הנפת כתפיים לצדדים', ex:'ex_seed_10', sets:[6]},
+   {label:'טרפזים בעמידה', ex:'ex_seed_31', sets:[20]}]}
+];
+var DATA_VERSION = 3;
+var PLAN1_NOTE = 'כל תרגיל: 8 עד 20 חזרות, במשקל עולה בין הסטים.';
+// Lock for the before/after view. Only a salted hash is stored, never the password itself.
+var CMP_USER = 'NM', CMP_SALT = 'v6VxfYBVocSrqnTRJ1vDPg==', CMP_HASH = 'ftbJ2JWuxQtgOaf0LvIabh5p/CtbneHzwNy9cMvl/QM=', CMP_ITER = 100000;
+var SEED_BY_ID = {};
+SEED.forEach(function(s){ SEED_BY_ID['ex_seed_' + s[0]] = s; });
+
+/* ---------- small helpers ---------- */
+function h(tag, attrs){
+  var e = document.createElement(tag);
+  attrs = attrs || {};
+  Object.keys(attrs).forEach(function(k){
+    var v = attrs[k];
+    if(v == null || v === false) return;
+    if(k === 'class') e.className = v;
+    else if(k === 'text') e.textContent = v;
+    else if(k.slice(0,2) === 'on') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  });
+  for(var i=2;i<arguments.length;i++){
+    [].concat(arguments[i]).forEach(function(c){
+      if(c == null || c === false) return;
+      e.append(c.nodeType ? c : document.createTextNode(String(c)));
+    });
+  }
+  return e;
+}
+function $(id){ return document.getElementById(id); }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+var toastTimer;
+function toast(msg, bad){
+  var layer = $('layer');
+  var old = layer.querySelector('.toast'); if(old) old.remove();
+  var t = h('div', {class:'toast' + (bad ? ' bad' : ''), role:'status', text:msg});
+  layer.append(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.remove(); }, 3500);
+}
+
+// Bottom sheet dialog. build(sheet, close) may return a cleanup function.
+function openSheet(build){
+  var layer = $('layer');
+  var overlay = h('div', {class:'overlay'});
+  var sheet = h('div', {class:'sheet', role:'dialog', 'aria-modal':'true'});
+  overlay.append(sheet);
+  var cleanup = null;
+  function close(){ if(cleanup) cleanup(); overlay.remove(); document.removeEventListener('keydown', onKey); }
+  function onKey(e){ if(e.key === 'Escape') close(); }
+  overlay.addEventListener('click', function(e){ if(e.target === overlay) close(); });
+  document.addEventListener('keydown', onKey);
+  cleanup = build(sheet, close) || null;
+  layer.append(overlay);
+  var first = sheet.querySelector('input,select,textarea,button');
+  if(first) first.focus();
+  return close;
+}
+function closeAllSheets(){ $('layer').querySelectorAll('.overlay').forEach(function(o){ o.remove(); }); }
+
+function confirmBox(title, text, okLabel){
+  return new Promise(function(resolve){
+    openSheet(function(sheet, close){
+      sheet.append(
+        h('h2', {text:title}),
+        h('p', {class:'sub', text:text}),
+        h('div', {class:'row'},
+          h('button', {class:'btn danger', type:'button', text:okLabel, onclick:function(){ close(); resolve(true); }}),
+          h('button', {class:'btn', type:'button', text:'ביטול', onclick:function(){ close(); resolve(false); }})
+        )
+      );
+    });
+  });
+}
+
+/* ---------- state ---------- */
+var state = { col:null, items:[], hasMeta:false, metaV:1, plan:[], prHist:{}, photos:[], notebooks:[], notes:[], nbOpen:null, groups:[], menus:[], meals:[], planOpen:null, reminders:[], cmpUnlocked:false, chartRange:'all', cmp:null, weights:[], workouts:{}, prs:{}, ready:false, error:null, filter:'all', q:'', seeding:false, slow:false , gate:null };
+var refreshPage = function(){};
+
+function sortedItems(){
+  return state.items.slice().sort(function(a,b){
+    var ma = MUSCLES.indexOf(a.muscle), mb = MUSCLES.indexOf(b.muscle);
+    if(ma !== mb) return ma - mb;
+    return a.name.localeCompare(b.name, 'he');
+  });
+}
+
+/* ---------- storage ---------- */
+async function write(fn){
+  try { await fn(); }
+  catch(e){
+    if(e && e.code === 'unavailable'){ await sleep(500 + Math.random()*500); await fn(); }
+    else throw e;
+  }
+}
+function newId(){ return 'ex_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+async function writeSeeds(minId){
+  for(var i=0;i<SEED.length;i++){
+    var s = SEED[i];
+    if(Number(s[0]) < minId) continue;
+    await write(function(){ return state.col.doc('ex_seed_' + s[0]).set({name:s[1], muscle:s[2], description:s[3], builtin:true, createdAt:Date.now()}); });
+    await sleep(60);
+  }
+  for(var j=0;j<PLAN.length;j++){
+    var p = PLAN[j];
+    await write(function(){ return state.col.doc(p.id).set({group:'pg_1', order:p.order, title:p.title, items:p.items}); });
+    await sleep(60);
+  }
+}
+async function seedIfNeeded(){
+  if(state.seeding) return;
+  var fresh = !state.hasMeta && !state.items.length;
+  var upgrade = state.hasMeta && state.metaV < DATA_VERSION;
+  if(!fresh && !upgrade) return;
+  state.seeding = true;
+  try{
+    if(fresh || state.metaV < 2) await writeSeeds(fresh ? 1 : 25);
+    if(fresh || state.metaV < 3) await write(function(){ return state.col.doc('pg_1').set({name:'תוכנית 1', note:PLAN1_NOTE, order:1, created:Date.now()}); });
+    await write(function(){ return state.col.doc('meta').set({seeded:true, v:DATA_VERSION, createdAt:Date.now()}); });
+  }catch(e){
+    toast('לא הצלחנו לטעון את נתוני ההתחלה. נסה לרענן את הדף.', true);
+  }finally{ state.seeding = false; }
+}
+
+async function saveExercise(id, data){
+  var doc = state.col.doc(id || newId());
+  if(id) await write(function(){ return doc.update(data); });
+  else await write(function(){ return doc.set(Object.assign({builtin:false, createdAt:Date.now()}, data)); });
+}
+
+
+/* ---------- shared bits ---------- */
+function trashBtn(label, onclick){
+  return h('button', {class:'trash', type:'button', 'aria-label':label, title:label, onclick:onclick},
+    (function(){ var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+      ['M4 7h16','M10 11v6','M14 11v6','M6 7l1 13h10l1-13','M9 7V4h6v3'].forEach(function(d){ var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); svg.append(p); }); return svg; })());
+}
+function b64(buf){ return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
+function unb64(t){ return Uint8Array.from(atob(t), function(c){ return c.charCodeAt(0); }); }
+async function pbkdf2(password, saltB64, iter){
+  var key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:unb64(saltB64), iterations:iter}, key, 256));
+}
+
+/* ---------- dates ---------- */
+function ymd(d){ var m = d.getMonth()+1, day = d.getDate(); return d.getFullYear() + '-' + (m<10?'0':'') + m + '-' + (day<10?'0':'') + day; }
+function parseYmd(t){ var p = String(t).split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+function weekDays(off){ // Sunday to Saturday; off = weeks back from the current one (negative)
+  var now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + 7*(off || 0));
+  return [0,1,2,3,4,5,6].map(function(i){ return new Date(start.getFullYear(), start.getMonth(), start.getDate() + i); });
+}
+var DAY_NAMES = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+function shortDate(t){ return parseYmd(t).toLocaleDateString('he-IL', {day:'numeric', month:'short'}); }
+function num(v){ var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : NaN; }
+function fmt(n){ return (Math.round(n*10)/10).toString(); }
+function latestWeight(){ var w = state.weights.slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; }); return w; }
+function weekCount(){ return weekDays().filter(function(d){ return state.workouts[ymd(d)]; }).length; }
+function e1rm(kg, reps){ return reps <= 1 ? kg : kg * (1 + reps/30); }
+
+/* ---------- editing sheets for the dashboard ---------- */
+function openWeight(){
+  openSheet(function(sheet, close){
+    var kg = h('input', {id:'w-kg', type:'text', inputmode:'decimal', autocomplete:'off', placeholder:'למשל 82.5'});
+    var date = h('input', {id:'w-date', type:'date', value:ymd(new Date())});
+    var err = h('div', {class:'err', role:'alert'});
+    var save = h('button', {class:'btn primary', type:'submit', text:'שמירה'});
+    var hist = h('div', {class:'histlist'});
+    var title = h('h2', {style:'margin-top:20px'});
+    function drawHist(){
+      hist.replaceChildren();
+      var all = latestWeight();
+      title.textContent = 'כל השקילות (' + all.length + ')';
+      if(!all.length) hist.append(h('p', {class:'sub', text:'עוד אין שקילות.'}));
+      all.forEach(function(w, i){
+        var prev = all[i+1], d = prev ? w.kg - prev.kg : null;
+        hist.append(h('div', {class:'histrow'},
+          h('span', {text:parseYmd(w.date).toLocaleDateString('he-IL', {day:'numeric', month:'short', year:'numeric'})}),
+          h('b', {text:'\u2066' + fmt(w.kg) + ' ק״ג\u2069'}),
+          h('span', {class:'delta', text: d == null ? '' : '\u2066' + (d > 0 ? '+' : '') + fmt(d) + '\u2069'}),
+          h('button', {class:'btn small danger', type:'button', text:'מחיקה', onclick:async function(){
+            var ok = await confirmBox('למחוק את השקילה?', 'השקילה מתאריך ' + shortDate(w.date) + ' תימחק.', 'מחיקה');
+            if(!ok) return;
+            try{ await write(function(){ return state.col.doc(w.id).delete(); }); }catch(e){ toast('המחיקה נכשלה.', true); }
+          }})));
+      });
+    }
+    var form = h('form', {novalidate:true},
+      h('h2', {text:'משקל גוף'}),
+      h('p', {class:'sub', style:'margin-bottom:12px', text:'אפשר להכניס גם תאריך מהעבר. כל שקילה נשמרת, ושקילה חדשה לא מוחקת את הקודמות. תאריך שכבר קיים יתעדכן.'}),
+      h('div', {class:'field'}, h('label', {for:'w-kg', text:'משקל בק״ג'}), kg),
+      h('div', {class:'field'}, h('label', {for:'w-date', text:'תאריך'}), date),
+      err, h('div', {class:'row'}, save, h('button', {class:'btn', type:'button', text:'סגירה', onclick:close})),
+      title, hist);
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      var v = num(kg.value);
+      if(!(v >= 20 && v <= 400)){ err.textContent = 'הכנס משקל בין 20 ל-400 ק״ג.'; kg.focus(); return; }
+      if(!date.value){ err.textContent = 'בחר תאריך.'; return; }
+      save.disabled = true; err.textContent = '';
+      try{ await write(function(){ return state.col.doc('w_' + date.value).set({date:date.value, kg:v}); }); kg.value = ''; save.disabled = false; toast('נשמר: ' + fmt(v) + ' ק״ג'); }
+      catch(e2){ save.disabled = false; err.textContent = 'השמירה נכשלה. נסה שוב.'; }
+    });
+    sheet.append(form); drawHist();
+    var prev = state.weights.length + ':' + state.weights.map(function(w){ return w.id; }).join();
+    var t = setInterval(function(){ var cur = state.weights.length + ':' + state.weights.map(function(w){ return w.id; }).join(); if(cur !== prev){ prev = cur; drawHist(); } }, 400);
+    return function(){ clearInterval(t); };
+  });
+}
+
+function openWeek(){
+  openSheet(function(sheet, close){
+    var off = 0;
+    var box = h('div', {class:'weekgrid'});
+    var label = h('div', {class:'weeklabel'});
+    var prevBtn = h('button', {class:'btn small', type:'button', text:'שבוע קודם ›'});
+    var nextBtn = h('button', {class:'btn small', type:'button', text:'‹ שבוע הבא'});
+    function draw(){
+      box.replaceChildren();
+      var days = weekDays(off), cnt = 0;
+      days.forEach(function(d, i){
+        var key = ymd(d), on = !!state.workouts[key]; if(on) cnt++;
+        var future = d.getTime() > Date.now();
+        var btn = h('button', {class:'daybtn', type:'button', 'aria-pressed': on ? 'true' : 'false', disabled: future},
+          h('span', {text:DAY_NAMES[i]}), h('b', {text:String(d.getDate())}));
+        btn.addEventListener('click', async function(){
+          var now = btn.getAttribute('aria-pressed') !== 'true';
+          btn.setAttribute('aria-pressed', now ? 'true' : 'false'); btn.disabled = true;
+          try{
+            if(now) await write(function(){ return state.col.doc('wo_' + key).set({date:key}); });
+            else await write(function(){ return state.col.doc('wo_' + key).delete(); });
+          }catch(e){ btn.setAttribute('aria-pressed', now ? 'false' : 'true'); toast('השמירה נכשלה.', true); }
+          btn.disabled = false; updateLabel();
+        });
+        box.append(btn);
+      });
+      updateLabel();
+      nextBtn.disabled = off >= 0;
+    }
+    function updateLabel(){
+      var days = weekDays(off), cnt = days.filter(function(d){ return box.children[d.getDay()] && box.children[d.getDay()].getAttribute('aria-pressed') === 'true'; }).length;
+      label.textContent = (off === 0 ? 'השבוע' : shortDate(ymd(days[0])) + ' עד ' + shortDate(ymd(days[6]))) + ' · ' + cnt + ' אימונים';
+    }
+    var histBox = h('div', {class:'weekhist'});
+    function drawHistory(){
+      histBox.replaceChildren();
+      var weeks = {};
+      Object.keys(state.workouts).forEach(function(k){
+        var d = parseYmd(k), st = ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay()));
+        (weeks[st] = weeks[st] || []).push(k);
+      });
+      var keys = Object.keys(weeks).sort().reverse();
+      if(!keys.length){ histBox.append(h('p', {class:'sub', text:'עוד לא סומנו אימונים.'})); return; }
+      keys.forEach(function(st){
+        var end = parseYmd(st); end.setDate(end.getDate() + 6);
+        var dates = weeks[st].sort();
+        histBox.append(h('div', {class:'weekrow'},
+          h('div', {class:'weekrow-head'}, h('b', {text:shortDate(st) + ' עד ' + shortDate(ymd(end))}), h('span', {class:'tag', text:dates.length + ' אימונים'})),
+          h('div', {class:'datechips'}, dates.map(function(k){
+            return h('span', {class:'datechip'}, DAY_NAMES[parseYmd(k).getDay()] + ' ' + shortDate(k),
+              trashBtn('מחיקת האימון מ-' + shortDate(k), async function(){
+                try{ await write(function(){ return state.col.doc('wo_' + k).delete(); }); delete state.workouts[k]; drawHistory(); draw(); }
+                catch(e){ toast('המחיקה נכשלה.', true); }
+              }));
+          }))));
+      });
+    }
+    prevBtn.addEventListener('click', function(){ off--; draw(); });
+    nextBtn.addEventListener('click', function(){ if(off < 0){ off++; draw(); } });
+    box.addEventListener('click', function(){ setTimeout(drawHistory, 600); });
+    draw(); drawHistory();
+    sheet.append(h('h2', {text:'ימי אימון'}), h('p', {class:'sub', text:'לחץ על כל יום שהתאמנת בו. לחיצה נוספת מבטלת. אפשר לחזור אחורה בין שבועות.'}),
+      h('div', {class:'row', style:'justify-content:space-between;margin-bottom:10px'}, prevBtn, nextBtn), label, box,
+      h('h2', {style:'margin-top:22px', text:'היסטוריה לפי שבועות'}), histBox,
+      h('div', {class:'row', style:'margin-top:16px'}, h('button', {class:'btn', type:'button', text:'סגירה', onclick:close})));
+  });
+}
+
+function openRecords(){
+  openSheet(function(sheet, close){
+    sheet.append(h('h2', {text:'שיא לכל שריר'}), h('p', {class:'sub', text:'בחר תרגיל, משקל, חזרות ותאריך. שיאים קודמים נשמרים ברשימה מתחת לכל שריר.'}));
+    MUSCLES.forEach(function(m, mi){
+      var cur = state.prs[m];
+      var opts = state.items.filter(function(x){ return x.muscle === m; }).sort(function(a,b){ return a.name.localeCompare(b.name, 'he'); });
+      var ex = h('select', {'aria-label':'תרגיל ל' + m}, h('option', {value:'', text:'בחר תרגיל'}),
+        opts.map(function(x){ return h('option', {value:x.name, text:x.name, selected: !!(cur && cur.exercise === x.name)}); }));
+      var kg = h('input', {type:'text', inputmode:'decimal', placeholder:'ק״ג', 'aria-label':'משקל', value: cur ? fmt(cur.kg) : ''});
+      var reps = h('input', {type:'text', inputmode:'numeric', placeholder:'חזרות', 'aria-label':'חזרות', value: cur ? String(cur.reps) : ''});
+      var date = h('input', {type:'date', 'aria-label':'תאריך', value:ymd(new Date())});
+      var err = h('div', {class:'err', role:'alert'});
+      var save = h('button', {class:'btn small primary', type:'button', text:'שמירה'});
+      var clear = cur ? h('button', {class:'btn small danger', type:'button', text:'ניקוי'}) : null;
+      var hist = (state.prHist[m] || []).slice(0, 5);
+      save.addEventListener('click', async function(){
+        var k = num(kg.value), r = parseInt(reps.value, 10);
+        if(!ex.value){ err.textContent = 'בחר תרגיל.'; return; }
+        if(!(k > 0 && k <= 1000)){ err.textContent = 'הכנס משקל תקין.'; return; }
+        if(!(r >= 1 && r <= 100)){ err.textContent = 'הכנס מספר חזרות.'; return; }
+        if(!date.value){ err.textContent = 'בחר תאריך.'; return; }
+        save.disabled = true; err.textContent = '';
+        var rec = {muscle:m, exercise:ex.value, kg:k, reps:r, date:date.value};
+        try{
+          await write(function(){ return state.col.doc('prh_' + Date.now().toString(36) + mi).set(rec); });
+          // The current record only changes if this one is not older than it.
+          if(!cur || date.value >= cur.date) await write(function(){ return state.col.doc('pr_' + mi).set(Object.assign({updated:Date.now()}, rec)); });
+          toast('שיא ' + m + ' נשמר');
+        }catch(e){ err.textContent = 'השמירה נכשלה.'; }
+        save.disabled = false;
+      });
+      if(clear) clear.addEventListener('click', async function(){
+        try{ await write(function(){ return state.col.doc('pr_' + mi).delete(); }); toast('השיא הנוכחי נמחק. ההיסטוריה נשמרת.'); }catch(e){ err.textContent = 'המחיקה נכשלה.'; }
+      });
+      sheet.append(h('section', {class:'card', style:'padding:12px;margin-bottom:10px'},
+        h('div', {class:'block-title', text:m}),
+        h('div', {class:'field', style:'margin-bottom:8px'}, ex),
+        h('div', {class:'prrow'}, kg, reps, date),
+        h('div', {class:'row', style:'margin-top:8px'}, save, clear), err,
+        hist.length ? h('div', {class:'prhist'}, h('div', {class:'hint', text:'שיאים קודמים'}), hist.map(function(p){
+          var row = h('div', {class:'prhrow'}, h('span', {text:shortDate(p.date) + ' · ' + p.exercise + ' · \u2066' + fmt(p.kg) + ' × ' + p.reps + '\u2069'}),
+            trashBtn('מחיקת השיא מ-' + shortDate(p.date), async function(){
+              var ok = await confirmBox('למחוק את השיא?', p.exercise + ', ' + fmt(p.kg) + ' ק״ג × ' + p.reps + ', מתאריך ' + shortDate(p.date) + '.', 'מחיקה');
+              if(!ok) return;
+              try{ await write(function(){ return state.col.doc(p.id).delete(); }); row.remove(); toast('השיא נמחק מההיסטוריה'); }
+              catch(e){ toast('המחיקה נכשלה.', true); }
+            }));
+          return row;
+        })) : null));
+    });
+    sheet.append(h('div', {class:'row'}, h('button', {class:'btn', type:'button', text:'סגירה', onclick:close})));
+  });
+}
+
+
+/* ---------- weight chart ---------- */
+function niceStep(range){
+  var raw = range / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / mag;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * mag;
+}
+function weightChart(){
+  var RANGES = [['30','30 יום',30],['90','90 יום',90],['365','שנה',365],['all','הכל',0]];
+  var card = h('section', {class:'card'});
+  var all = latestWeight().slice().reverse();               // oldest first
+  var cutoff = null, cur = RANGES.filter(function(r){ return r[0] === state.chartRange; })[0] || RANGES[3];
+  if(cur[2]){ var cd = new Date(); cd.setDate(cd.getDate() - cur[2]); cutoff = ymd(cd); }
+  var pts = all.filter(function(w){ return !cutoff || w.date >= cutoff; });
+
+  var chips = h('div', {class:'chips', role:'group', 'aria-label':'טווח זמן'}, RANGES.map(function(r){
+    return h('button', {class:'chip', type:'button', 'aria-pressed': r[0] === state.chartRange ? 'true' : 'false', text:r[1],
+      onclick:function(){ state.chartRange = r[0]; refreshPage(); }});
+  }));
+  card.append(h('div', {class:'sheet-head', style:'margin-bottom:8px'}, h('h2', {style:'margin:0', text:'משקל לאורך זמן'}),
+    h('button', {class:'btn small', type:'button', text:'הוספה', onclick:openWeight})), chips);
+
+  if(pts.length < 2){
+    card.append(h('div', {class:'empty-state', style:'margin-top:12px', text: all.length < 2 ? 'צריך לפחות שתי שקילות כדי לראות גרף. לחץ על "הוספה".' : 'אין מספיק שקילות בטווח הזה. נסה טווח רחב יותר.'}));
+    return card;
+  }
+  var first = pts[0], last = pts[pts.length - 1], diff = last.kg - first.kg;
+  var arrow = diff > 0.05 ? '▲ עלייה של ' : diff < -0.05 ? '▼ ירידה של ' : 'ללא שינוי';
+  card.append(h('p', {class:'chartsum'}, h('b', {text: arrow + (Math.abs(diff) > 0.05 ? '⁦' + fmt(Math.abs(diff)) + ' ק״ג⁩' : '')}),
+    h('span', {text:' · מ-' + shortDate(first.date) + ' עד ' + shortDate(last.date)})));
+
+  var wrap = h('div', {class:'chartwrap'});
+  var tip = h('div', {class:'charttip hidden', role:'status'});
+  var host = h('div', {class:'chartsvg'});
+  wrap.append(host, tip);
+  card.append(wrap);
+
+  var NS = 'http://www.w3.org/2000/svg';
+  function sv(tag, attrs, text){ var e = document.createElementNS(NS, tag); Object.keys(attrs || {}).forEach(function(k){ e.setAttribute(k, attrs[k]); }); if(text != null) e.textContent = text; return e; }
+
+  function draw(){
+    var W = Math.max(260, host.clientWidth || 340), H = 220, ml = 40, mr = 14, mt = 18, mb = 26;
+    var iw = W - ml - mr, ih = H - mt - mb;
+    var t0 = parseYmd(first.date).getTime(), t1 = parseYmd(last.date).getTime(), span = Math.max(t1 - t0, 1);
+    var vals = pts.map(function(p){ return p.kg; }), mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    var pad = Math.max((mx - mn) * 0.2, 0.5), lo = mn - pad, hi = mx + pad, step = niceStep(hi - lo);
+    lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    function X(d){ return ml + (parseYmd(d).getTime() - t0) / span * iw; }
+    function Y(v){ return mt + (hi - v) / (hi - lo) * ih; }
+    var svg = sv('svg', {viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'img', 'aria-label':'גרף משקל. ' + arrow + (Math.abs(diff) > 0.05 ? fmt(Math.abs(diff)) + ' ק״ג' : '') + ' בין ' + shortDate(first.date) + ' ל-' + shortDate(last.date)});
+    for(var v = lo; v <= hi + step/2; v += step){
+      svg.append(sv('line', {x1:ml, x2:W - mr, y1:Y(v), y2:Y(v), stroke:'var(--line)', 'stroke-width':1}));
+      svg.append(sv('text', {x:ml - 8, y:Y(v) + 4, 'text-anchor':'end', fill:'var(--muted)', 'font-size':11}, fmt(v)));
+    }
+    var long = span > 200 * 864e5;
+    [0, 0.5, 1].forEach(function(f, i){
+      var d = ymd(new Date(t0 + span * f));
+      var label = long ? parseYmd(d).toLocaleDateString('he-IL', {month:'short', year:'2-digit'}) : shortDate(d);
+      svg.append(sv('text', {x: ml + iw * f, y:H - 6, 'text-anchor': i === 0 ? 'start' : i === 2 ? 'end' : 'middle', fill:'var(--muted)', 'font-size':11}, label));
+    });
+    var path = pts.map(function(p, i){ return (i ? 'L' : 'M') + X(p.date).toFixed(1) + ' ' + Y(p.kg).toFixed(1); }).join(' ');
+    svg.append(sv('path', {d: path + ' L' + X(last.date).toFixed(1) + ' ' + (H - mb) + ' L' + X(first.date).toFixed(1) + ' ' + (H - mb) + ' Z', fill:'var(--accent)', 'fill-opacity':0.1}));
+    svg.append(sv('path', {d:path, fill:'none', stroke:'var(--accent)', 'stroke-width':2, 'stroke-linejoin':'round', 'stroke-linecap':'round'}));
+    var ex = X(last.date), ey = Y(last.kg);
+    svg.append(sv('circle', {cx:ex, cy:ey, r:6, fill:'var(--accent)', stroke:'var(--surface)', 'stroke-width':2}));
+    svg.append(sv('text', {x:Math.min(ex, W - mr), y:ey - 12, 'text-anchor':'end', fill:'var(--text)', 'font-size':13, 'font-weight':700}, fmt(last.kg)));
+    var cross = sv('line', {y1:mt, y2:H - mb, stroke:'var(--muted)', 'stroke-width':1, visibility:'hidden'});
+    var dot = sv('circle', {r:6, fill:'var(--accent)', stroke:'var(--surface)', 'stroke-width':2, visibility:'hidden'});
+    svg.append(cross, dot);
+    var hit = sv('rect', {x:ml - 6, y:0, width:iw + 12, height:H, fill:'transparent', style:'touch-action:pan-y;cursor:crosshair'});
+    function show(ev){
+      var r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (W / r.width), best = 0, bd = 1e9;
+      pts.forEach(function(p, i){ var dd = Math.abs(X(p.date) - px); if(dd < bd){ bd = dd; best = i; } });
+      var p = pts[best], prev = pts[best - 1], x = X(p.date), y = Y(p.kg);
+      cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
+      dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('visibility', 'visible');
+      tip.replaceChildren(h('b', {text:'⁦' + fmt(p.kg) + ' ק״ג⁩'}),
+        h('div', {class:'hint', text:parseYmd(p.date).toLocaleDateString('he-IL', {day:'numeric', month:'long', year:'numeric'})}),
+        prev ? h('div', {class:'hint', text:'מהשקילה הקודמת: ⁦' + ((p.kg - prev.kg) > 0 ? '+' : '') + fmt(p.kg - prev.kg) + '⁩'}) : null);
+      tip.classList.remove('hidden');
+      var scale = r.width / W, tx = x * scale, tw = tip.offsetWidth || 120;
+      tip.style.left = Math.max(0, Math.min(r.width - tw, tx - tw / 2)) + 'px';
+      tip.style.top = Math.max(0, y * scale - (tip.offsetHeight || 70) - 12) + 'px';
+    }
+    function hide(){ cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.classList.add('hidden'); }
+    hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show);
+    hit.addEventListener('pointerleave', hide); hit.addEventListener('pointercancel', hide);
+    svg.append(hit);
+    host.replaceChildren(svg);
+  }
+  var tbl = h('div', {class:'histlist hidden', style:'margin-top:10px'});
+  pts.slice().reverse().forEach(function(p){
+    tbl.append(h('div', {class:'histrow', style:'grid-template-columns:1fr auto'}, h('span', {text:parseYmd(p.date).toLocaleDateString('he-IL', {day:'numeric', month:'short', year:'numeric'})}), h('b', {text:'⁦' + fmt(p.kg) + ' ק״ג⁩'})));
+  });
+  var tblBtn = h('button', {class:'linkbtn', type:'button', text:'הצג כטבלה', onclick:function(){
+    var open = tbl.classList.toggle('hidden'); tblBtn.textContent = open ? 'הצג כטבלה' : 'הסתר טבלה';
+  }});
+  card.append(tblBtn, tbl);
+  setTimeout(draw, 0);
+  if(window.ResizeObserver){ var ro = new ResizeObserver(function(){ if(host.isConnected) draw(); }); ro.observe(host); }
+  else window.addEventListener('resize', draw);
+  return card;
+}
+
+/* ---------- photos ---------- */
+function blobUrl(id){ return (window.__blobUrl ? window.__blobUrl(id) : '/_blob/' + id); }
+var PHOTO_TYPES = ['image/jpeg','image/png','image/webp','image/gif'];
+var MAX_PHOTO_BYTES = 25 * 1024 * 1024;
+function processImage(file){ // re-encode as JPEG up to 1600px: smaller upload, and location data in the file is dropped
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      var sc = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * sc)); c.height = Math.max(1, Math.round(img.naturalHeight * sc));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function(b){ b ? resolve(b) : reject(new Error('encode')); }, 'image/jpeg', 0.85);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('load')); };
+    img.src = url;
+  });
+}
+async function getAssets(){ try{ return typeof claude !== 'undefined' ? await claude.use('assets') : null; }catch(e){ return null; } }
+
+function sortedPhotos(){ return state.photos.slice().sort(function(a,b){ return a.date === b.date ? b.added - a.added : (a.date < b.date ? 1 : -1); }); }
+
+function openUpload(){
+  openSheet(function(sheet, close){
+    var file = h('input', {id:'u-file', type:'file', accept:'image/jpeg,image/png,image/webp,image/gif', multiple:true});
+    var date = h('input', {id:'u-date', type:'date', value:ymd(new Date())});
+    var note = h('input', {id:'u-note', type:'text', maxlength:'120', autocomplete:'off', placeholder:'לא חובה'});
+    var err = h('div', {class:'err', role:'alert'});
+    var save = h('button', {class:'btn primary', type:'submit', text:'העלאה'});
+    var form = h('form', {novalidate:true},
+      h('h2', {text:'תמונה חדשה'}),
+      h('p', {class:'sub', style:'margin-bottom:12px', text:'JPG, PNG, WEBP או GIF, עד 25MB. התמונה מוקטנת ונשמרת בענן הפרטי שלך (דורש התחברות), בלי מידע מיקום.'}),
+      h('div', {class:'field'}, h('label', {for:'u-file', text:'בחר תמונה'}), file),
+      h('div', {class:'field'}, h('label', {for:'u-date', text:'תאריך'}), date),
+      h('div', {class:'field'}, h('label', {for:'u-note', text:'הערה'}), note),
+      err, h('div', {class:'row'}, save, h('button', {class:'btn', type:'button', text:'ביטול', onclick:close})));
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      var files = Array.prototype.slice.call(file.files || []);
+      if(!files.length){ err.textContent = 'בחר לפחות תמונה אחת.'; return; }
+      if(!date.value){ err.textContent = 'בחר תאריך.'; return; }
+      for(var i=0;i<files.length;i++){
+        if(PHOTO_TYPES.indexOf(files[i].type) === -1){ err.textContent = 'הקובץ "' + files[i].name + '" אינו תמונה נתמכת (JPG, PNG, WEBP, GIF).'; return; }
+        if(files[i].size > MAX_PHOTO_BYTES){ err.textContent = 'הקובץ "' + files[i].name + '" גדול מ-25MB.'; return; }
+      }
+      var assets = await getAssets();
+      if(!assets){ err.textContent = 'הדפדפן הזה לא מאפשר לשמור תמונות.'; return; }
+      save.disabled = true; err.textContent = '';
+      var done = 0;
+      try{
+        for(var j=0;j<files.length;j++){
+          err.textContent = 'מעלה ' + (j+1) + ' מתוך ' + files.length + '...';
+          var blob = await processImage(files[j]);
+          var up = await assets.upload(blob, {type:'image/jpeg'});
+          await write(function(){ return state.col.doc('ph_' + Date.now().toString(36) + j).set({asset:up.id, date:date.value, note:note.value.trim(), added:Date.now()}); });
+          done++;
+        }
+        close(); toast(done === 1 ? 'התמונה נוספה' : done + ' תמונות נוספו');
+      }catch(e2){
+        save.disabled = false;
+        var code = e2 && e2.code;
+        err.textContent = (done ? 'הועלו ' + done + '. ' : '') + (code === 'quota_or_state' ? 'נגמר המקום לתמונות.' : code === 'too_large' ? 'התמונה גדולה מדי.' : 'ההעלאה נכשלה. נסה שוב.');
+      }
+    });
+    sheet.append(form);
+  });
+}
+
+function openPhoto(p){
+  openSheet(function(sheet, close){
+    var date = h('input', {id:'v-date', type:'date', value:p.date});
+    var note = h('input', {id:'v-note', type:'text', maxlength:'120', autocomplete:'off', value:p.note});
+    var err = h('div', {class:'err', role:'alert'});
+    sheet.append(
+      h('img', {class:'bigphoto', src:blobUrl(p.asset), alt:'תמונת התקדמות מתאריך ' + p.date}),
+      h('div', {class:'field'}, h('label', {for:'v-date', text:'תאריך'}), date),
+      h('div', {class:'field'}, h('label', {for:'v-note', text:'הערה'}), note), err,
+      h('div', {class:'row'},
+        h('button', {class:'btn primary', type:'button', text:'שמירה', onclick:async function(){
+          if(!date.value){ err.textContent = 'בחר תאריך.'; return; }
+          try{ await write(function(){ return state.col.doc(p.id).update({date:date.value, note:note.value.trim()}); }); close(); toast('נשמר'); }
+          catch(e){ err.textContent = 'השמירה נכשלה.'; }
+        }}),
+        h('button', {class:'btn danger', type:'button', text:'מחיקה', onclick:async function(){
+          var ok = await confirmBox('למחוק את התמונה?', 'התמונה תימחק לצמיתות ואי אפשר לשחזר אותה.', 'מחיקה');
+          if(!ok) return;
+          try{
+            var assets = await getAssets();
+            if(assets){ try{ await assets.delete(p.asset); }catch(e){ if(!(e && e.code === 'not_uploader')) throw e; } }
+            await write(function(){ return state.col.doc(p.id).delete(); });
+            close(); toast('התמונה נמחקה');
+          }catch(e){ err.textContent = 'המחיקה נכשלה. נסה שוב.'; }
+        }}),
+        h('button', {class:'btn', type:'button', text:'סגירה', onclick:close})));
+  });
+}
+
+function compareBox(a, b){
+  var wrap = h('div', {class:'cmp'});
+  var range = h('input', {type:'range', min:'0', max:'100', value:'50', 'aria-label':'סליידר לפני ואחרי'});
+  range.addEventListener('input', function(){ wrap.style.setProperty('--pos', range.value + '%'); });
+  wrap.append(
+    h('img', {src:blobUrl(a.asset), alt:'לפני, ' + a.date}),
+    h('img', {class:'top', src:blobUrl(b.asset), alt:'אחרי, ' + b.date}),
+    h('span', {class:'cmptag l', text:'לפני · ' + shortDate(a.date)}), h('span', {class:'cmptag r', text:'אחרי · ' + shortDate(b.date)}),
+    h('div', {class:'cmpline'}, h('span', {class:'cmpknob', text:'↔'})), range);
+  return wrap;
+}
+function openCompare(){
+  if(!state.cmpUnlocked){ openCmpLock(); return; }
+  openCompareInner();
+}
+var cmpFails = 0, cmpLockUntil = 0;
+function openCmpLock(){
+  openSheet(function(sheet, close){
+    var u = h('input', {id:'k-user', type:'text', autocomplete:'username', maxlength:'40'});
+    var p = h('input', {id:'k-pass', type:'password', autocomplete:'current-password', maxlength:'100'});
+    var err = h('div', {class:'err', role:'alert'});
+    var btn = h('button', {class:'btn primary', type:'submit', text:'כניסה'});
+    var form = h('form', {novalidate:true}, h('h2', {text:'כניסה ללפני ואחרי'}),
+      h('p', {class:'sub', text:'הכנס שם משתמש וסיסמה.'}),
+      h('div', {class:'field'}, h('label', {for:'k-user', text:'שם משתמש'}), u),
+      h('div', {class:'field'}, h('label', {for:'k-pass', text:'סיסמה'}), p), err,
+      h('div', {class:'row'}, btn, h('button', {class:'btn', type:'button', text:'ביטול', onclick:close})));
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      if(Date.now() < cmpLockUntil){ err.textContent = 'יותר מדי ניסיונות. נסה שוב בעוד דקה.'; return; }
+      btn.disabled = true; err.textContent = '';
+      try{
+        var ok = u.value.trim() === CMP_USER && (await pbkdf2(p.value, CMP_SALT, CMP_ITER)) === CMP_HASH;
+        if(ok){ state.cmpUnlocked = true; cmpFails = 0; close(); openCompareInner(); return; }
+        cmpFails++;
+        if(cmpFails >= 5){ cmpFails = 0; cmpLockUntil = Date.now() + 60000; err.textContent = 'יותר מדי ניסיונות. נסה שוב בעוד דקה.'; }
+        else err.textContent = 'שם המשתמש או הסיסמה לא נכונים.';
+        p.value = ''; p.focus();
+      }catch(e2){ err.textContent = 'הבדיקה נכשלה בדפדפן הזה.'; }
+      btn.disabled = false;
+    });
+    sheet.append(form);
+  });
+}
+function openCompareInner(){
+  var ph = sortedPhotos().slice().reverse(); // oldest first
+  if(ph.length < 2){ toast('צריך לפחות שתי תמונות להשוואה.', true); return; }
+  openSheet(function(sheet, close){
+    function label(p){ return shortDate(p.date) + (p.note ? ' · ' + p.note : ''); }
+    function sel(id, def){ return h('select', {id:id}, ph.map(function(p, i){ return h('option', {value:p.id, text:label(p), selected: i === def}); })); }
+    var sa = sel('c-a', 0), sb = sel('c-b', ph.length - 1), box = h('div');
+    function find(id){ return ph.filter(function(p){ return p.id === id; })[0]; }
+    function draw(){ box.replaceChildren(compareBox(find(sa.value), find(sb.value))); }
+    sa.addEventListener('change', draw); sb.addEventListener('change', draw);
+    sheet.append(h('h2', {text:'לפני ואחרי'}), h('p', {class:'sub', text:'גרור את הסליידר כדי להשוות.'}),
+      h('div', {class:'field'}, h('label', {for:'c-a', text:'לפני'}), sa), h('div', {class:'field'}, h('label', {for:'c-b', text:'אחרי'}), sb),
+      box, h('div', {class:'row', style:'margin-top:14px'}, h('button', {class:'btn', type:'button', text:'סגירה', onclick:close})));
+    draw();
+  });
+}
+
+function pagePhotos(view){
+  var mount = h('div'); view.append(mount);
+  function draw(){
+    var ph = sortedPhotos();
+    mount.replaceChildren(h('h1', {text:'תמונות התקדמות'}),
+      h('p', {class:'sub', text:'התמונות נשמרות בענן הפרטי שלך, ורק אחרי התחברות.'}),
+      h('div', {class:'row', style:'margin-bottom:14px'},
+        h('button', {class:'btn primary', type:'button', text:'+ תמונה חדשה', onclick:openUpload}),
+        h('button', {class:'btn', type:'button', text:'לפני ואחרי', onclick:openCompare})));
+    if(!ph.length){ mount.append(h('div', {class:'empty-state', text:'עוד אין תמונות. לחץ על "תמונה חדשה" כדי להתחיל.'})); return; }
+    mount.append(h('div', {class:'photogrid'}, ph.map(function(p){
+      return h('button', {class:'photo', type:'button', onclick:function(){ openPhoto(p); }, 'aria-label':'תמונה מתאריך ' + p.date},
+        h('img', {src:blobUrl(p.asset), alt:'', loading:'lazy'}), h('span', {text:shortDate(p.date)}));
+    })));
+  }
+  refreshPage = draw; draw();
+}
+
+/* ---------- journal ---------- */
+function openNbForm(nb){
+  openSheet(function(sheet, close){
+    var name = h('input', {id:'n-name', type:'text', maxlength:'50', autocomplete:'off', value: nb ? nb.name : ''});
+    var err = h('div', {class:'err', role:'alert'});
+    var save = h('button', {class:'btn primary', type:'submit', text:'שמירה'});
+    var form = h('form', {novalidate:true}, h('h2', {text: nb ? 'שינוי שם היומן' : 'יומן חדש'}),
+      h('div', {class:'field'}, h('label', {for:'n-name', text:'שם היומן'}), name), err,
+      h('div', {class:'row'}, save, h('button', {class:'btn', type:'button', text:'ביטול', onclick:close})));
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      var n = name.value.trim();
+      if(!n){ err.textContent = 'צריך לתת שם ליומן.'; name.focus(); return; }
+      save.disabled = true;
+      try{
+        if(nb) await write(function(){ return state.col.doc(nb.id).update({name:n}); });
+        else { var id = 'jn_' + Date.now().toString(36); await write(function(){ return state.col.doc(id).set({name:n, created:Date.now()}); }); state.nbOpen = id; }
+        close(); render();
+      }catch(e2){ save.disabled = false; err.textContent = 'השמירה נכשלה. נסה שוב.'; }
+    });
+    sheet.append(form);
+  });
+}
+
+function fmtStamp(ts){ var d = new Date(ts); return d.toLocaleDateString('he-IL', {day:'numeric', month:'short'}) + ' · ' + d.toLocaleTimeString('he-IL', {hour:'2-digit', minute:'2-digit'}); }
+
+function pageJournal(view){
+  var mount = h('div'); view.append(mount);
+  function notesOf(id){ return state.notes.filter(function(n){ return n.nb === id; }).sort(function(a,b){ return b.created - a.created; }); }
+  function drawList(){
+    mount.replaceChildren(h('h1', {text:'יומן עבודה'}),
+      h('p', {class:'sub', text:'צור כמה יומנים שתרצה, בשמות שתבחר, ורשום בהם נקודות קטנות לעצמך.'}),
+      h('div', {class:'row', style:'margin-bottom:14px'}, h('button', {class:'btn primary', type:'button', text:'+ יומן חדש', onclick:function(){ openNbForm(null); }})));
+    if(!state.notebooks.length){ mount.append(h('div', {class:'empty-state', text:'עוד אין יומנים. לחץ על "יומן חדש".'})); return; }
+    mount.append(h('div', {class:'list'}, state.notebooks.slice().sort(function(a,b){ return b.created - a.created; }).map(function(nb){
+      var ns = notesOf(nb.id);
+      return h('button', {class:'ex', type:'button', onclick:function(){ state.nbOpen = nb.id; draw(); }},
+        h('div', {class:'ex-head'}, h('div', {class:'ex-name', text:nb.name}), h('span', {class:'tag', text:ns.length + ' נקודות'})),
+        h('span', {class:'ex-desc', text: ns.length ? ns[0].text : 'היומן ריק'}));
+    })));
+  }
+  function drawNb(nb){
+    var ns = notesOf(nb.id);
+    var input = h('textarea', {id:'jt-new', class:'jtinput', maxlength:'500', rows:'2', placeholder:'נקודה חדשה...', 'aria-label':'נקודה חדשה'});
+    var add = h('button', {class:'btn primary', type:'button', text:'הוספה'});
+    async function addNote(){
+      var t = input.value.trim(); if(!t) return;
+      add.disabled = true;
+      try{ await write(function(){ return state.col.doc('jt_' + Date.now().toString(36) + Math.random().toString(36).slice(2,4)).set({nb:nb.id, text:t, created:Date.now()}); }); input.value = ''; input.focus(); }
+      catch(e){ toast('השמירה נכשלה.', true); }
+      add.disabled = false;
+    }
+    add.addEventListener('click', addNote);
+    input.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); addNote(); } });
+    mount.replaceChildren(
+      h('div', {class:'row', style:'justify-content:space-between;margin-bottom:6px'},
+        h('button', {class:'btn small', type:'button', text:'› כל היומנים', onclick:function(){ state.nbOpen = null; draw(); }}),
+        h('div', {class:'row'},
+          h('button', {class:'btn small', type:'button', text:'שינוי שם', onclick:function(){ openNbForm(nb); }}),
+          h('button', {class:'btn small danger', type:'button', text:'מחיקה', onclick:async function(){
+            var ok = await confirmBox('למחוק את היומן "' + nb.name + '"?', 'היומן וכל ' + ns.length + ' הנקודות שבו יימחקו לצמיתות.', 'מחיקה');
+            if(!ok) return;
+            try{
+              for(var i=0;i<ns.length;i++){ await write(function(){ return state.col.doc(ns[i].id).delete(); }); }
+              await write(function(){ return state.col.doc(nb.id).delete(); });
+              state.nbOpen = null; toast('היומן נמחק');
+            }catch(e){ toast('המחיקה נכשלה. נסה שוב.', true); }
+          }}))),
+      h('h1', {text:nb.name}),
+      h('div', {class:'jtadd'}, input, add),
+      ns.length ? h('div', {class:'list', style:'margin-top:14px'}, ns.map(function(n){
+        return h('article', {class:'ex'},
+          h('p', {class:'jtext', text:n.text}),
+          h('div', {class:'ex-head'}, h('span', {class:'hint', text:fmtStamp(n.created)}),
+            h('div', {class:'ex-actions'},
+              h('button', {class:'btn small', type:'button', text:'עריכה', onclick:function(){ editNote(n); }}),
+              h('button', {class:'btn small danger', type:'button', text:'מחיקה', onclick:async function(){
+                try{ await write(function(){ return state.col.doc(n.id).delete(); }); }catch(e){ toast('המחיקה נכשלה.', true); }
+              }}))));
+      })) : h('div', {class:'empty-state', style:'margin-top:14px', text:'עוד אין נקודות. כתוב משהו למעלה ולחץ על "הוספה".'}));
+  }
+  function editNote(n){
+    openSheet(function(sheet, close){
+      var t = h('textarea', {id:'jt-edit', maxlength:'500', rows:'4'}); t.value = n.text;
+      var err = h('div', {class:'err', role:'alert'});
+      sheet.append(h('h2', {text:'עריכת נקודה'}), h('div', {class:'field'}, h('label', {for:'jt-edit', text:'הטקסט'}), t), err,
+        h('div', {class:'row'},
+          h('button', {class:'btn primary', type:'button', text:'שמירה', onclick:async function(){
+            var v = t.value.trim(); if(!v){ err.textContent = 'הנקודה לא יכולה להיות ריקה.'; return; }
+            try{ await write(function(){ return state.col.doc(n.id).update({text:v}); }); close(); }catch(e){ err.textContent = 'השמירה נכשלה.'; }
+          }}),
+          h('button', {class:'btn', type:'button', text:'ביטול', onclick:close})));
+    });
+  }
+  function draw(){
+    var nb = state.nbOpen && state.notebooks.filter(function(x){ return x.id === state.nbOpen; })[0];
+    if(nb) drawNb(nb); else { state.nbOpen = null; drawList(); }
+  }
+  refreshPage = function(){
+    // keep what the person is typing when data changes
+    var typing = document.getElementById('jt-new'), keep = typing ? typing.value : '';
+    draw();
+    var again = document.getElementById('jt-new'); if(again && keep){ again.value = keep; }
+  };
+  draw();
+}
+
+/* ---------- exercise detail with animation ---------- */
+function demoColors(){
+  var cs = getComputedStyle(document.documentElement);
+  function v(n){ return cs.getPropertyValue(n).trim(); }
+  return {body:v('--text'), accent:v('--accent'), prop:v('--surface-2'), propEdge:v('--muted'), line:v('--line')};
+}
+function demoOf(x){ return (x.demo !== undefined) ? x.demo : (SEED_BY_ID[x.id] ? SEED_BY_ID[x.id][4] : ''); }
+function tipOf(x){ return (x.tip !== undefined) ? x.tip : (SEED_BY_ID[x.id] ? SEED_BY_ID[x.id][5] : ''); }
+
+function openDetail(x){
+  openSheet(function(sheet, close){
+    var key = demoOf(x), player = null;
+    sheet.append(h('div', {class:'sheet-head'}, h('h2', {text:x.name}), h('span', {class:'tag' + (x.builtin ? '' : ' mine'), text:x.muscle})));
+    if(key && Demo.has(key)){
+      var canvas = h('canvas', {class:'demo', role:'img', 'aria-label':'הדגמה של התרגיל ' + x.name});
+      var pauseBtn = h('button', {class:'btn small demo-btn', type:'button', text:'עצירה'});
+      sheet.append(h('div', {class:'demo-wrap'}, canvas, pauseBtn));
+      player = Demo.play(canvas, key, demoColors());
+      pauseBtn.addEventListener('click', function(){ pauseBtn.textContent = player.toggle() ? 'הפעלה' : 'עצירה'; });
+    } else {
+      sheet.append(h('div', {class:'demo-wrap'}, h('div', {class:'demo-none', text:'אין הדגמה לתרגיל הזה. אפשר לבחור תנועה דומה בעריכה.'})));
+    }
+    sheet.append(h('p', {class:'block-title', text:'איך מבצעים'}), h('p', {class:'ex-desc', style:'color:var(--text)', text:x.description || 'אין עדיין הסבר.'}));
+    var tip = tipOf(x);
+    if(tip) sheet.append(h('div', {class:'tip'}, h('p', {class:'block-title', text:'דגש חשוב'}), tip));
+    else sheet.append(h('div', {style:'height:14px'}));
+    sheet.append(h('div', {class:'row'},
+      h('button', {class:'btn', type:'button', text:'עריכה', onclick:function(){ close(); openForm(x); }}),
+      h('button', {class:'btn danger', type:'button', text:'מחיקה', onclick:function(){ close(); removeExercise(x); }}),
+      h('button', {class:'btn', type:'button', text:'סגירה', onclick:close})));
+    return function(){ if(player) player.stop(); };
+  });
+}
+
+/* ---------- exercise form ---------- */
+function openForm(ex){
+  openSheet(function(sheet, close){
+    var name = h('input', {id:'f-name', type:'text', maxlength:'60', value:ex ? ex.name : '', autocomplete:'off'});
+    var muscle = h('select', {id:'f-muscle'}, MUSCLES.map(function(m){ return h('option', {value:m, text:m, selected: !!(ex && ex.muscle === m)}); }));
+    var desc = h('textarea', {id:'f-desc', maxlength:'400'}); desc.value = ex ? (ex.description || '') : '';
+    var tip = h('input', {id:'f-tip', type:'text', maxlength:'160', autocomplete:'off'}); tip.value = ex ? tipOf(ex) : '';
+    var cur = ex ? demoOf(ex) : '';
+    var demo = h('select', {id:'f-demo'}, h('option', {value:'', text:'ללא הדגמה'}),
+      Demo.labels().map(function(l){ return h('option', {value:l[0], text:l[1], selected: cur === l[0]}); }));
+    var err = h('div', {class:'err', role:'alert'});
+    var saveBtn = h('button', {class:'btn primary', type:'submit', text:'שמירה'});
+    var form = h('form', {novalidate:true},
+      h('h2', {text: ex ? 'עריכת תרגיל' : 'תרגיל חדש'}),
+      h('div', {class:'field'}, h('label', {for:'f-name', text:'שם התרגיל'}), name),
+      h('div', {class:'field'}, h('label', {for:'f-muscle', text:'קבוצת שריר'}), muscle),
+      h('div', {class:'field'}, h('label', {for:'f-desc', text:'איך מבצעים'}), desc),
+      h('div', {class:'field'}, h('label', {for:'f-tip', text:'דגש חשוב (לא חובה)'}), tip),
+      h('div', {class:'field'}, h('label', {for:'f-demo', text:'הדגמת תנועה'}), demo),
+      err,
+      h('div', {class:'row'}, saveBtn, h('button', {class:'btn', type:'button', text:'ביטול', onclick:close}))
+    );
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      var n = name.value.trim();
+      if(!n){ err.textContent = 'צריך לתת שם לתרגיל.'; name.focus(); return; }
+      var dup = state.items.some(function(x){ return x.name === n && (!ex || x.id !== ex.id); });
+      if(dup){ err.textContent = 'כבר יש תרגיל בשם הזה.'; name.focus(); return; }
+      saveBtn.disabled = true; err.textContent = '';
+      try{
+        await saveExercise(ex ? ex.id : null, {name:n, muscle:muscle.value, description:desc.value.trim(), tip:tip.value.trim(), demo:demo.value});
+        close(); toast(ex ? 'התרגיל עודכן' : 'התרגיל נוסף');
+      }catch(e2){
+        saveBtn.disabled = false;
+        err.textContent = 'השמירה נכשלה. בדוק חיבור ונסה שוב.';
+      }
+    });
+    sheet.append(form);
+  });
+}
+
+async function removeExercise(ex){
+  var ok = await confirmBox('למחוק את "' + ex.name + '"?', 'אי אפשר לשחזר תרגיל שנמחק.', 'מחיקה');
+  if(!ok) return;
+  try{ await write(function(){ return state.col.doc(ex.id).delete(); }); toast('התרגיל נמחק'); }
+  catch(e){ toast('המחיקה נכשלה. נסה שוב.', true); }
+}
+
+/* ---------- CSV export ---------- */
+async function exportCsv(){
+  var dl = null;
+  try{ dl = await claude.use('downloads'); }catch(e){}
+  if(!dl){ toast('הורדת קבצים לא זמינה כאן.', true); return; }
+  function q(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+  var rows = [['name','muscle_group','description','tip','built_in'].map(q).join(',')];
+  sortedItems().forEach(function(x){ rows.push([x.name, x.muscle, x.description, tipOf(x), x.builtin ? 'yes' : 'no'].map(q).join(',')); });
+  try{ await dl.save({filename:'exercises.csv', data:'﻿' + rows.join('\r\n')}); }
+  catch(e){ toast('ההורדה בוטלה או נכשלה.', true); }
+}
+
+/* ---------- pages ---------- */
+function loadingView(){
+  var box = h('div', null, h('div', {class:'skeleton'}), h('div', {class:'skeleton'}), h('div', {class:'skeleton'}));
+  if(state.slow) box.append(h('p', {class:'sub', text:'הנתונים לוקחים יותר זמן מהרגיל. בדוק את החיבור לאינטרנט.'}));
+  return box;
+}
+function errorView(){
+  return h('div', {class:'notice'},
+    h('h2', {text:'אי אפשר לשמור נתונים כרגע'}),
+    h('p', {class:'sub', text: state.error === 'nosave'
+      ? 'הדפדפן הזה לא מאפשר לשמור נתונים (אולי מצב גלישה פרטית). נסה דפדפן אחר.'
+      : 'משהו השתבש בחיבור לנתונים. רענן את הדף.'})
+  );
+}
+
+function remindersCard(){
+  var input = h('input', {id:'rm-new', type:'text', maxlength:'140', autocomplete:'off', placeholder:'תזכורת חדשה...', 'aria-label':'תזכורת חדשה'});
+  var add = h('button', {class:'btn small primary', type:'button', text:'הוספה'});
+  async function addIt(){
+    var t = input.value.trim(); if(!t) return;
+    add.disabled = true;
+    try{ await write(function(){ return state.col.doc('rm_' + Date.now().toString(36)).set({text:t, created:Date.now()}); }); input.value = ''; }
+    catch(e){ toast('השמירה נכשלה.', true); }
+    add.disabled = false;
+  }
+  add.addEventListener('click', addIt);
+  input.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); addIt(); } });
+  var list = state.reminders.slice().sort(function(a,b){ return b.created - a.created; });
+  return h('section', {class:'card'}, h('h2', {text:'תזכורות'}),
+    h('div', {class:'rmadd'}, input, add),
+    list.length ? h('div', {class:'rmlist'}, list.map(function(r){
+      return h('div', {class:'rmrow'}, h('span', {text:r.text}), trashBtn('מחיקת התזכורת', async function(){
+        try{ await write(function(){ return state.col.doc(r.id).delete(); }); }catch(e){ toast('המחיקה נכשלה.', true); }
+      }));
+    })) : null);
+}
+
+function pageHome(view){
+  var mount = h('div'); view.append(mount);
+  function tile(lbl, val, hint, onclick){
+    return h('button', {class:'tile', type:'button', onclick:onclick, 'aria-label':'עריכת ' + lbl},
+      h('div', {class:'lbl', text:lbl}),
+      h('div', {class:'val' + (val === '—' ? ' empty' : ''), text:val}),
+      h('div', {class:'hint', text:hint}));
+  }
+  function draw(){
+    mount.replaceChildren();
+    var items = state.items, counts = {};
+    MUSCLES.forEach(function(m){ counts[m] = 0; });
+    items.forEach(function(x){ if(counts[x.muscle] != null) counts[x.muscle]++; });
+    var max = Math.max.apply(null, MUSCLES.map(function(m){ return counts[m]; }).concat([1]));
+
+    var ws = latestWeight(), w0 = ws[0], w1 = ws[1];
+    var wHint = 'לחץ להוספה';
+    if(w0){ wHint = shortDate(w0.date); if(w1){ var dlt = w0.kg - w1.kg; wHint += ' · \u2066' + (dlt > 0 ? '+' : '') + fmt(dlt) + '\u2069'; } }
+    var wk = weekCount();
+    var prList = MUSCLES.filter(function(m){ return state.prs[m]; }).map(function(m){ return state.prs[m]; })
+      .sort(function(a,b){ return (b.updated || 0) - (a.updated || 0); });
+    var last = prList[0];
+
+    mount.append(
+      h('h1', {text:'שלום נועם'}),
+      h('p', {class:'sub', text:'לחץ על כל כרטיס כדי לעדכן.'}),
+      h('div', {class:'grid3'},
+        tile('משקל נוכחי', w0 ? fmt(w0.kg) : '—', wHint, openWeight),
+        tile('אימונים השבוע', String(wk), wk ? 'מתוך 7 ימים' : 'לחץ לסימון', openWeek),
+        tile('שיא אחרון', last ? fmt(last.kg) : '—', last ? last.muscle + ' · ' + last.reps + ' חזרות' : 'לחץ להוספה', openRecords)),
+      remindersCard(),
+      weightChart(),
+      h('section', {class:'card'},
+        h('div', {class:'sheet-head', style:'margin-bottom:8px'}, h('h2', {style:'margin:0', text:'שיא לכל שריר'}),
+          h('button', {class:'btn small', type:'button', text:'עריכה', onclick:openRecords})),
+        h('div', {class:'bars'}, MUSCLES.map(function(m){
+          var p = state.prs[m];
+          return h('div', {class:'prline'},
+            h('span', {class:'pm', text:m}),
+            h('span', {class:'pe', text: p ? p.exercise : 'עוד לא הוזן'}),
+            h('span', {class:'pv', text: p ? '\u2066' + fmt(p.kg) + ' × ' + p.reps + '\u2069' : '—'}));
+        }))),
+      h('section', {class:'card'},
+        h('h2', {text:'מאגר התרגילים שלך · ' + items.length}),
+        h('div', {class:'bars'}, MUSCLES.map(function(m){
+          return h('div', {class:'bar'},
+            h('span', {text:m}),
+            h('div', {class:'track'}, h('div', {class:'fill', style:'width:' + Math.round(counts[m]/max*100) + '%'})),
+            h('span', {class:'n', text:counts[m]}));
+        })),
+        h('div', {class:'row', style:'margin-top:16px'}, h('a', {class:'btn', href:'#exercises', text:'לכל התרגילים'}))),
+      bmiCard(),
+      h('section', {class:'card'},
+        h('h2', {text:'הנתונים שלך'}),
+        h('p', {class:'sub', style:'margin-bottom:12px', text:'הנתונים והתמונות מסונכרנים אוטומטית בין המכשירים שלך דרך חשבון פרטי, ורק אתה רואה אותם. אפשר גם לשמור עותק גיבוי לקובץ.'}),
+        h('div', {class:'row'},
+          h('button', {class:'btn primary', type:'button', text:'ייצוא גיבוי מלא', onclick:function(){ window.__exportBackup(); }}),
+          h('button', {class:'btn', type:'button', text:'ייבוא גיבוי', onclick:function(){ window.__importBackup(); }}),
+          h('button', {class:'btn', type:'button', text:'ייצוא תרגילים ל-CSV', onclick:exportCsv})))
+    );
+  }
+  refreshPage = function(){ var i = $('rm-new'), keep = i ? i.value : '', focused = i && document.activeElement === i; draw(); var j = $('rm-new'); if(j){ j.value = keep; if(focused) j.focus(); } };
+  draw();
+}
+
+/* ---------- BMI calculator (height, age and sex are saved in the db doc cfg_body) ---------- */
+function bmiCard(){
+  var b = state.body || {};
+  var last = state.weights.length ? state.weights.slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; })[0].kg : '';
+  var w0 = state.bmiW != null ? state.bmiW : (last === '' ? '' : String(last));
+  var hIn = h('input', {id:'bmi-h', type:'number', inputmode:'decimal', min:'100', max:'250', step:'1', placeholder:'175', value: b.cm ? String(b.cm) : ''});
+  var wIn = h('input', {id:'bmi-w', type:'number', inputmode:'decimal', min:'30', max:'300', step:'0.1', placeholder:'70', value:w0});
+  var aIn = h('input', {id:'bmi-a', type:'number', inputmode:'numeric', min:'10', max:'100', step:'1', placeholder:'25', value: b.age ? String(b.age) : ''});
+  var sIn = h('select', {id:'bmi-s'}, h('option', {value:'', text:'בחר'}), h('option', {value:'m', text:'גבר'}), h('option', {value:'f', text:'אישה'}));
+  sIn.value = b.sex || '';
+  var out = h('div', {id:'bmi-out', style:'margin-top:4px;min-height:48px', 'aria-live':'polite'});
+  function calc(){
+    var hh = parseFloat(hIn.value), ww = parseFloat(wIn.value), age = parseFloat(aIn.value), sex = sIn.value;
+    state.bmiW = wIn.value;
+    out.replaceChildren();
+    if(!(hh >= 100 && hh <= 250 && ww >= 30 && ww <= 300)){ out.append(h('p', {class:'sub', text:'הכנס גובה ומשקל כדי לראות את התוצאה.'})); return; }
+    var m = hh / 100, v = ww / (m * m);
+    var cat = v < 18.5 ? 'תת משקל' : v < 25 ? 'משקל תקין' : v < 30 ? 'עודף משקל' : 'השמנה';
+    out.append(h('div', {style:'font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1.1', text:v.toFixed(1)}),
+               h('div', {style:'color:var(--accent);font-weight:700', text:cat}));
+    if(age >= 10 && age <= 100 && (sex === 'm' || sex === 'f')){
+      var male = sex === 'm';
+      var fat = 1.2 * v + 0.23 * age - 10.8 * (male ? 1 : 0) - 5.4;   // Deurenberg estimate
+      var bmr = 10 * ww + 6.25 * hh - 5 * age + (male ? 5 : -161);     // Mifflin-St Jeor
+      out.append(h('div', {class:'row', style:'gap:24px;margin-top:10px'},
+        h('div', null, h('div', {style:'font-weight:700;font-size:20px', text:(fat > 0 ? fat.toFixed(1) : '—') + '%'}), h('div', {class:'sub', text:'אחוז שומן משוער'})),
+        h('div', null, h('div', {style:'font-weight:700;font-size:20px', text:Math.round(bmr)}), h('div', {class:'sub', text:'קלוריות במנוחה ביום'}))));
+    } else out.append(h('p', {class:'sub', style:'margin-top:6px', text:'הוסף גיל ומין כדי לראות גם אחוז שומן משוער וקלוריות במנוחה.'}));
+    out.append(h('p', {class:'sub', style:'margin-top:6px', text:'אלה הערכות בלבד. BMI ואחוז השומן המשוער לא מבדילים בין שריר לשומן, אז למי שמתאמן הם גסים.'}));
+  }
+  function save(){ // remember height, age and sex (saved when a field loses focus)
+    var o = {cm: parseFloat(hIn.value), age: parseFloat(aIn.value), sex: sIn.value}, cur = state.body || {};
+    if(!(o.cm >= 100 && o.cm <= 250)) o.cm = cur.cm || 0;
+    if(!(o.age >= 10 && o.age <= 100)) o.age = cur.age || 0;
+    if(o.sex !== 'm' && o.sex !== 'f') o.sex = '';
+    if(o.cm === (cur.cm || 0) && o.age === (cur.age || 0) && o.sex === (cur.sex || '')) return;
+    state.body = o; state.skipRedraw = Date.now() + 2000;
+    write(function(){ return state.col.doc('cfg_body').set(o); }).catch(function(){});
+  }
+  [hIn, wIn, aIn].forEach(function(i){ i.addEventListener('input', calc); });
+  sIn.addEventListener('change', function(){ calc(); save(); });
+  [hIn, aIn].forEach(function(i){ i.addEventListener('change', save); });
+  calc();
+  return h('section', {class:'card'},
+    h('h2', {text:'מחשבון BMI'}),
+    h('div', {class:'row', style:'gap:12px'},
+      h('div', {class:'field', style:'flex:1;margin-bottom:8px'}, h('label', {for:'bmi-h', text:'גובה (ס״מ)'}), hIn),
+      h('div', {class:'field', style:'flex:1;margin-bottom:8px'}, h('label', {for:'bmi-w', text:'משקל (ק״ג)'}), wIn)),
+    h('div', {class:'row', style:'gap:12px'},
+      h('div', {class:'field', style:'flex:1;margin-bottom:8px'}, h('label', {for:'bmi-a', text:'גיל (לא חובה)'}), aIn),
+      h('div', {class:'field', style:'flex:1;margin-bottom:8px'}, h('label', {for:'bmi-s', text:'מין (לא חובה)'}), sIn)),
+    out);
+}
+
+function planGroups(){
+  var gs = state.groups.slice();
+  if(!gs.some(function(g){ return g.id === 'pg_1'; }) && state.plan.some(function(d){ return d.group === 'pg_1'; }))
+    gs.push({id:'pg_1', name:'תוכנית 1', note:PLAN1_NOTE, order:1, virtual:true});
+  return gs.sort(function(a,b){ return a.order - b.order || a.created - b.created; });
+}
+function daysOf(gid){ return state.plan.filter(function(d){ return d.group === gid; }).sort(function(a,b){ return a.order - b.order; }); }
+
+function openGroupForm(g){
+  openSheet(function(sheet, close){
+    var name = h('input', {id:'g-name', type:'text', maxlength:'50', autocomplete:'off', value: g ? g.name : 'תוכנית ' + (planGroups().length + 1)});
+    var note = h('input', {id:'g-note', type:'text', maxlength:'160', autocomplete:'off', value: g ? (g.note || '') : '', placeholder:'למשל: 8 עד 12 חזרות'});
+    var err = h('div', {class:'err', role:'alert'});
+    var save = h('button', {class:'btn primary', type:'submit', text:'שמירה'});
+    var form = h('form', {novalidate:true}, h('h2', {text: g ? 'עריכת תוכנית' : 'תוכנית חדשה'}),
+      h('div', {class:'field'}, h('label', {for:'g-name', text:'שם התוכנית'}), name),
+      h('div', {class:'field'}, h('label', {for:'g-note', text:'הערה כללית (לא חובה)'}), note), err,
+      h('div', {class:'row'}, save, h('button', {class:'btn', type:'button', text:'ביטול', onclick:close})));
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      var n = name.value.trim(); if(!n){ err.textContent = 'צריך לתת שם לתוכנית.'; return; }
+      save.disabled = true;
+      try{
+        if(g && !g.virtual) await write(function(){ return state.col.doc(g.id).update({name:n, note:note.value.trim()}); });
+        else if(g) await write(function(){ return state.col.doc(g.id).set({name:n, note:note.value.trim(), order:1, created:Date.now()}); });
+        else {
+          var id = 'pg_' + Date.now().toString(36), ord = planGroups().reduce(function(m, x){ return Math.max(m, x.order); }, 0) + 1;
+          await write(function(){ return state.col.doc(id).set({name:n, note:note.value.trim(), order:ord, created:Date.now()}); });
+          state.planOpen = id;
+        }
+        close(); render();
+      }catch(e2){ save.disabled = false; err.textContent = 'השמירה נכשלה.'; }
+    });
+    sheet.append(form);
+  });
+}
+
+function openDayForm(gid, day){
+  openSheet(function(sheet, close){
+    var title = h('input', {id:'d-title', type:'text', maxlength:'60', autocomplete:'off', value: day ? day.title : '', placeholder:'למשל: חזה וגב'});
+    var err = h('div', {class:'err', role:'alert'});
+    var save = h('button', {class:'btn primary', type:'submit', text:'שמירה'});
+    var form = h('form', {novalidate:true}, h('h2', {text: day ? 'עריכת יום אימון' : 'יום אימון חדש'}),
+      h('div', {class:'field'}, h('label', {for:'d-title', text:'שם היום'}), title), err,
+      h('div', {class:'row'}, save, day ? h('button', {class:'btn danger', type:'button', text:'מחיקת היום', onclick:async function(){
+          var ok = await confirmBox('למחוק את "' + day.title + '"?', 'היום וכל התרגילים שבו יימחקו מהתוכנית. התרגילים עצמם נשארים במאגר.', 'מחיקה');
+          if(!ok) return;
+          try{ await write(function(){ return state.col.doc(day.id).delete(); }); close(); }catch(e){ err.textContent = 'המחיקה נכשלה.'; }
+        }}) : null,
+        h('button', {class:'btn', type:'button', text:'ביטול', onclick:close})));
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      var t = title.value.trim(); if(!t){ err.textContent = 'צריך לתת שם ליום.'; return; }
+      save.disabled = true;
+      try{
+        if(day) await write(function(){ return state.col.doc(day.id).update({title:t}); });
+        else {
+          var ord = daysOf(gid).reduce(function(m, x){ return Math.max(m, x.order); }, 0) + 1;
+          await write(function(){ return state.col.doc('plan_' + Date.now().toString(36)).set({group:gid, order:ord, title:t, items:[]}); });
+        }
+        close();
+      }catch(e2){ save.disabled = false; err.textContent = 'השמירה נכשלה.'; }
+    });
+    sheet.append(form);
+  });
+}
+
+function parseSets(t){
+  var nums = String(t).split(/[,\s]+/).filter(Boolean).map(num);
+  return nums.some(function(n){ return !(n > 0 && n <= 1000); }) || nums.length > 8 ? null : nums;
+}
+
+function openAddExercise(day){
+  openSheet(function(sheet, close){
+    var ex = h('select', {id:'a-ex'}, h('option', {value:'', text:'בחר תרגיל מהמאגר'}),
+      MUSCLES.map(function(m){
+        var opts = state.items.filter(function(x){ return x.muscle === m; }).sort(function(a,b){ return a.name.localeCompare(b.name, 'he'); });
+        if(!opts.length) return null;
+        var g = h('optgroup', {label:m}); opts.forEach(function(x){ g.append(h('option', {value:x.id, text:x.name})); }); return g;
+      }));
+    var label = h('input', {id:'a-label', type:'text', maxlength:'60', autocomplete:'off', placeholder:'ברירת מחדל: שם התרגיל'});
+    var sets = h('input', {id:'a-sets', type:'text', inputmode:'decimal', autocomplete:'off', placeholder:'למשל 20, 25, 30'});
+    var err = h('div', {class:'err', role:'alert'});
+    var save = h('button', {class:'btn primary', type:'submit', text:'הוספה'});
+    var form = h('form', {novalidate:true}, h('h2', {text:'תרגיל ל' + day.title}),
+      h('div', {class:'field'}, h('label', {for:'a-ex', text:'תרגיל'}), ex),
+      h('div', {class:'field'}, h('label', {for:'a-label', text:'שם בתוכנית (לא חובה)'}), label),
+      h('div', {class:'field'}, h('label', {for:'a-sets', text:'משקלים לפי סטים, בק״ג (לא חובה)'}), sets), err,
+      h('div', {class:'row'}, save, h('button', {class:'btn', type:'button', text:'ביטול', onclick:close})));
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      var x = state.items.filter(function(i){ return i.id === ex.value; })[0];
+      if(!x){ err.textContent = 'בחר תרגיל. אם הוא לא במאגר, הוסף אותו קודם בלשונית "תרגילים".'; return; }
+      var ns = parseSets(sets.value); if(!ns){ err.textContent = 'משקלים: מספרים בלבד, עד 8 סטים.'; return; }
+      var items = day.items.concat([{label:label.value.trim() || x.name, ex:x.id, sets:ns}]);
+      save.disabled = true;
+      try{ await write(function(){ return state.col.doc(day.id).update({items:items}); }); close(); toast('התרגיל נוסף'); }
+      catch(e2){ save.disabled = false; err.textContent = 'השמירה נכשלה.'; }
+    });
+    sheet.append(form);
+  });
+}
+
+function openPlanEdit(day, idx){
+  var it = day.items[idx];
+  openSheet(function(sheet, close){
+    var sets = h('input', {id:'p-sets', type:'text', inputmode:'decimal', autocomplete:'off', value:(it.sets || []).map(fmt).join(', '), placeholder:'למשל 32, 39, 45'});
+    var err = h('div', {class:'err', role:'alert'});
+    var save = h('button', {class:'btn primary', type:'submit', text:'שמירה'});
+    var form = h('form', {novalidate:true},
+      h('h2', {text:it.label}),
+      h('p', {class:'sub', text:'משקלים בק״ג לפי סדר הסטים, מופרדים בפסיק. אפשר להשאיר ריק.'}),
+      h('div', {class:'field'}, h('label', {for:'p-sets', text:'משקלים'}), sets), err,
+      h('div', {class:'row'}, save,
+        h('button', {class:'btn danger', type:'button', text:'הסרה מהיום', onclick:async function(){
+          var ok = await confirmBox('להסיר את "' + it.label + '" מ' + day.title + '?', 'התרגיל יוסר רק מהתוכנית ויישאר במאגר.', 'הסרה');
+          if(!ok) return;
+          var items = day.items.filter(function(x, i){ return i !== idx; });
+          try{ await write(function(){ return state.col.doc(day.id).update({items:items}); }); close(); toast('התרגיל הוסר מהיום'); }
+          catch(e){ err.textContent = 'ההסרה נכשלה.'; }
+        }}),
+        h('button', {class:'btn', type:'button', text:'ביטול', onclick:close})));
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      var nums = parseSets(sets.value);
+      if(!nums){ err.textContent = 'הכנס מספרים בלבד, עד 8 סטים.'; return; }
+      var items = day.items.map(function(x, i){ return i === idx ? Object.assign({}, x, {sets:nums}) : x; });
+      save.disabled = true;
+      try{ await write(function(){ return state.col.doc(day.id).update({items:items}); }); close(); toast('המשקלים עודכנו'); }
+      catch(e2){ save.disabled = false; err.textContent = 'השמירה נכשלה.'; }
+    });
+    sheet.append(form);
+  });
+}
+
+
+/* ---------- food menus ---------- */
+function mealsOf(mid){ return state.meals.filter(function(m){ return m.menu === mid; }).sort(function(a,b){ return a.order - b.order; }); }
+function sumMeal(meal){ return meal.items.reduce(function(t, f){ return {kcal:t.kcal + f.kcal, protein:t.protein + f.protein}; }, {kcal:0, protein:0}); }
+
+function openMenuForm(mn){
+  openSheet(function(sheet, close){
+    var name = h('input', {id:'m-name', type:'text', maxlength:'50', autocomplete:'off', value: mn ? mn.name : 'תפריט ' + (state.menus.length + 1)});
+    var note = h('input', {id:'m-note', type:'text', maxlength:'160', autocomplete:'off', value: mn ? (mn.note || '') : '', placeholder:'למשל: יום אימון, 2,800 קלוריות'});
+    var err = h('div', {class:'err', role:'alert'});
+    var save = h('button', {class:'btn primary', type:'submit', text:'שמירה'});
+    var form = h('form', {novalidate:true}, h('h2', {text: mn ? 'עריכת תפריט' : 'תפריט חדש'}),
+      h('div', {class:'field'}, h('label', {for:'m-name', text:'שם התפריט'}), name),
+      h('div', {class:'field'}, h('label', {for:'m-note', text:'הערה (לא חובה)'}), note), err,
+      h('div', {class:'row'}, save, h('button', {class:'btn', type:'button', text:'ביטול', onclick:close})));
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      var n = name.value.trim(); if(!n){ err.textContent = 'צריך לתת שם לתפריט.'; return; }
+      save.disabled = true;
+      try{
+        if(mn) await write(function(){ return state.col.doc(mn.id).update({name:n, note:note.value.trim()}); });
+        else {
+          var id = 'mn_' + Date.now().toString(36);
+          await write(function(){ return state.col.doc(id).set({name:n, note:note.value.trim(), created:Date.now()}); });
+          state.planOpen = id;
+        }
+        close(); render();
+      }catch(e2){ save.disabled = false; err.textContent = 'השמירה נכשלה.'; }
+    });
+    sheet.append(form);
+  });
+}
+
+function openMealForm(mid, meal){
+  openSheet(function(sheet, close){
+    var title = h('input', {id:'l-title', type:'text', maxlength:'60', autocomplete:'off', value: meal ? meal.title : '', placeholder:'למשל: ארוחת בוקר'});
+    var err = h('div', {class:'err', role:'alert'});
+    var save = h('button', {class:'btn primary', type:'submit', text:'שמירה'});
+    var form = h('form', {novalidate:true}, h('h2', {text: meal ? 'עריכת ארוחה' : 'ארוחה חדשה'}),
+      h('div', {class:'field'}, h('label', {for:'l-title', text:'שם הארוחה'}), title), err,
+      h('div', {class:'row'}, save,
+        meal ? h('button', {class:'btn danger', type:'button', text:'מחיקת הארוחה', onclick:async function(){
+          var ok = await confirmBox('למחוק את "' + meal.title + '"?', 'הארוחה וכל המאכלים שבה יימחקו.', 'מחיקה');
+          if(!ok) return;
+          try{ await write(function(){ return state.col.doc(meal.id).delete(); }); close(); }catch(e){ err.textContent = 'המחיקה נכשלה.'; }
+        }}) : null,
+        h('button', {class:'btn', type:'button', text:'ביטול', onclick:close})));
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      var t = title.value.trim(); if(!t){ err.textContent = 'צריך לתת שם לארוחה.'; return; }
+      save.disabled = true;
+      try{
+        if(meal) await write(function(){ return state.col.doc(meal.id).update({title:t}); });
+        else {
+          var ord = mealsOf(mid).reduce(function(m, x){ return Math.max(m, x.order); }, 0) + 1;
+          await write(function(){ return state.col.doc('ml_' + Date.now().toString(36)).set({menu:mid, order:ord, title:t, items:[]}); });
+        }
+        close();
+      }catch(e2){ save.disabled = false; err.textContent = 'השמירה נכשלה.'; }
+    });
+    sheet.append(form);
+  });
+}
+
+function openFoodForm(meal, idx){
+  var f = idx != null ? meal.items[idx] : null;
+  openSheet(function(sheet, close){
+    var name = h('input', {id:'f-fname', type:'text', maxlength:'80', autocomplete:'off', value: f ? f.name : '', placeholder:'למשל: חזה עוף'});
+    var amount = h('input', {id:'f-amount', type:'text', maxlength:'40', autocomplete:'off', value: f ? f.amount : '', placeholder:'למשל: 200 גרם'});
+    var kcal = h('input', {id:'f-kcal', type:'text', inputmode:'numeric', autocomplete:'off', value: f && f.kcal ? String(f.kcal) : '', placeholder:'קלוריות'});
+    var prot = h('input', {id:'f-prot', type:'text', inputmode:'decimal', autocomplete:'off', value: f && f.protein ? fmt(f.protein) : '', placeholder:'חלבון בגרם'});
+    var err = h('div', {class:'err', role:'alert'});
+    var save = h('button', {class:'btn primary', type:'submit', text:'שמירה'});
+    var form = h('form', {novalidate:true}, h('h2', {text: f ? 'עריכת מאכל' : 'מאכל חדש'}),
+      h('div', {class:'field'}, h('label', {for:'f-fname', text:'מאכל'}), name),
+      h('div', {class:'field'}, h('label', {for:'f-amount', text:'כמות (לא חובה)'}), amount),
+      h('div', {class:'prrow2'}, h('div', {class:'field'}, h('label', {for:'f-kcal', text:'קלוריות'}), kcal), h('div', {class:'field'}, h('label', {for:'f-prot', text:'חלבון (גרם)'}), prot)),
+      err,
+      h('div', {class:'row'}, save,
+        f ? h('button', {class:'btn danger', type:'button', text:'מחיקה', onclick:async function(){
+          var items = meal.items.filter(function(x, i){ return i !== idx; });
+          try{ await write(function(){ return state.col.doc(meal.id).update({items:items}); }); close(); }catch(e){ err.textContent = 'המחיקה נכשלה.'; }
+        }}) : null,
+        h('button', {class:'btn', type:'button', text:'ביטול', onclick:close})));
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      var n = name.value.trim(); if(!n){ err.textContent = 'צריך לכתוב מאכל.'; return; }
+      var k = kcal.value.trim() ? num(kcal.value) : 0, p = prot.value.trim() ? num(prot.value) : 0;
+      if(!(k >= 0 && k <= 10000) || !(p >= 0 && p <= 1000)){ err.textContent = 'קלוריות וחלבון: מספרים בלבד.'; return; }
+      var item = {name:n, amount:amount.value.trim(), kcal:Math.round(k), protein:Math.round(p*10)/10};
+      var items = f ? meal.items.map(function(x, i){ return i === idx ? item : x; }) : meal.items.concat([item]);
+      save.disabled = true;
+      try{ await write(function(){ return state.col.doc(meal.id).update({items:items}); }); close(); }
+      catch(e2){ save.disabled = false; err.textContent = 'השמירה נכשלה.'; }
+    });
+    sheet.append(form);
+  });
+}
+
+function pagePlan(view){
+  var mount = h('div'); view.append(mount);
+  function drawList(){
+    var gs = planGroups();
+    mount.replaceChildren(h('h1', {text:'תוכניות ותפריטים'}),
+      h('p', {class:'sub', text:'כל תוכנית היא תיקייה. אפשר ליצור תוכניות חדשות ולהרכיב אותן בעצמך.'}),
+      h('div', {class:'row', style:'margin-bottom:14px'}, h('button', {class:'btn primary', type:'button', text:'+ תוכנית חדשה', onclick:function(){ openGroupForm(null); }}),
+        h('button', {class:'btn primary', type:'button', text:'+ תפריט חדש', onclick:function(){ openMenuForm(null); }})));
+    if(!gs.length){ mount.append(h('div', {class:'empty-state', text: state.seeding ? 'התוכנית נטענת...' : 'עוד אין תוכניות. לחץ על "תוכנית חדשה".'})); }
+    if(gs.length) mount.append(h('p', {class:'block-title', style:'margin:6px 0', text:'תוכניות אימון'}));
+    if(gs.length) mount.append(h('div', {class:'list'}, gs.map(function(g){
+      var ds = daysOf(g.id);
+      return h('button', {class:'ex folder', type:'button', onclick:function(){ state.planOpen = g.id; draw(); }},
+        h('div', {class:'ex-head'}, h('div', {class:'ex-name', text:'📁 ' + g.name}), h('span', {class:'tag', text:ds.length + ' ימים'})),
+        h('span', {class:'ex-desc', text: ds.length ? ds.map(function(d){ return d.title; }).join(' · ') : 'עוד אין ימי אימון'}));
+    })));
+    mount.append(h('p', {class:'block-title', style:'margin:18px 0 6px', text:'תפריטי אוכל'}));
+    var ms = state.menus.slice().sort(function(a,b){ return a.created - b.created; });
+    if(!ms.length) mount.append(h('div', {class:'empty-state', text:'עוד אין תפריטים. לחץ על "תפריט חדש".'}));
+    else mount.append(h('div', {class:'list'}, ms.map(function(mn){
+      var mls = mealsOf(mn.id), tot = mls.reduce(function(t, ml){ var x = sumMeal(ml); return {kcal:t.kcal + x.kcal, protein:t.protein + x.protein}; }, {kcal:0, protein:0});
+      return h('button', {class:'ex folder', type:'button', onclick:function(){ state.planOpen = mn.id; draw(); }},
+        h('div', {class:'ex-head'}, h('div', {class:'ex-name', text:'🍽️ ' + mn.name}), h('span', {class:'tag', text:mls.length + ' ארוחות'})),
+        h('span', {class:'ex-desc', text: tot.kcal || tot.protein ? 'סה״כ ' + tot.kcal + ' קלוריות · ' + fmt(tot.protein) + ' גרם חלבון' : 'עוד אין מאכלים'}));
+    })));
+  }
+  function drawMenu(mn){
+    var mls = mealsOf(mn.id), tot = mls.reduce(function(t, ml){ var x = sumMeal(ml); return {kcal:t.kcal + x.kcal, protein:t.protein + x.protein}; }, {kcal:0, protein:0});
+    mount.replaceChildren(
+      h('div', {class:'row', style:'justify-content:space-between;margin-bottom:6px'},
+        h('button', {class:'btn small', type:'button', text:'› תוכניות ותפריטים', onclick:function(){ state.planOpen = null; draw(); }}),
+        h('div', {class:'row'},
+          h('button', {class:'btn small', type:'button', text:'עריכה', onclick:function(){ openMenuForm(mn); }}),
+          h('button', {class:'btn small danger', type:'button', text:'מחיקה', onclick:async function(){
+            var ok = await confirmBox('למחוק את "' + mn.name + '"?', 'התפריט וכל ' + mls.length + ' הארוחות שבו יימחקו.', 'מחיקה');
+            if(!ok) return;
+            try{
+              for(var i=0;i<mls.length;i++){ await write(function(){ return state.col.doc(mls[i].id).delete(); }); }
+              await write(function(){ return state.col.doc(mn.id).delete(); });
+              state.planOpen = null; toast('התפריט נמחק'); render();
+            }catch(e){ toast('המחיקה נכשלה. נסה שוב.', true); }
+          }}))),
+      h('h1', {text:mn.name}),
+      mn.note ? h('p', {class:'sub', text:mn.note}) : null,
+      h('div', {class:'grid3', style:'grid-template-columns:1fr 1fr'},
+        h('div', {class:'tile'}, h('div', {class:'lbl', text:'קלוריות ביום'}), h('div', {class:'val' + (tot.kcal ? '' : ' empty'), text:tot.kcal ? String(tot.kcal) : '—'})),
+        h('div', {class:'tile'}, h('div', {class:'lbl', text:'חלבון ביום (גרם)'}), h('div', {class:'val' + (tot.protein ? '' : ' empty'), text:tot.protein ? fmt(tot.protein) : '—'}))));
+    mls.forEach(function(meal){
+      var t = sumMeal(meal), list = h('div', {class:'planlist'});
+      meal.items.forEach(function(f, i){
+        list.append(h('div', {class:'planrow'},
+          h('span', {class:'planname plain', text:f.name + (f.amount ? ' · ' + f.amount : '')}),
+          h('button', {class:'btn small', type:'button', text:'עריכה', onclick:function(){ openFoodForm(meal, i); }}),
+          h('div', {class:'sets', text:(f.kcal ? f.kcal + ' קלוריות' : 'ללא קלוריות') + (f.protein ? ' · ' + fmt(f.protein) + ' גרם חלבון' : '')})));
+      });
+      if(!meal.items.length) list.append(h('p', {class:'sub', style:'margin:8px 0', text:'אין עדיין מאכלים בארוחה הזו.'}));
+      mount.append(h('section', {class:'card'},
+        h('div', {class:'sheet-head'}, h('h2', {style:'margin:0', text:meal.title}),
+          h('button', {class:'btn small', type:'button', text:'שם / מחיקה', onclick:function(){ openMealForm(mn.id, meal); }})),
+        (t.kcal || t.protein) ? h('p', {class:'hint', style:'margin:0 0 6px;color:var(--muted);font-size:13px', text:'סה״כ ' + t.kcal + ' קלוריות · ' + fmt(t.protein) + ' גרם חלבון'}) : null,
+        list,
+        h('div', {class:'row', style:'margin-top:10px'}, h('button', {class:'btn small', type:'button', text:'+ מאכל', onclick:function(){ openFoodForm(meal, null); }}))));
+    });
+    mount.append(h('button', {class:'btn primary', type:'button', text:'+ ארוחה', onclick:function(){ openMealForm(mn.id, null); }}));
+  }
+  function drawGroup(g){
+    var ds = daysOf(g.id);
+    mount.replaceChildren(
+      h('div', {class:'row', style:'justify-content:space-between;margin-bottom:6px'},
+        h('button', {class:'btn small', type:'button', text:'› תוכניות ותפריטים', onclick:function(){ state.planOpen = null; draw(); }}),
+        h('div', {class:'row'},
+          h('button', {class:'btn small', type:'button', text:'עריכה', onclick:function(){ openGroupForm(g); }}),
+          h('button', {class:'btn small danger', type:'button', text:'מחיקה', onclick:async function(){
+            var ok = await confirmBox('למחוק את "' + g.name + '"?', 'התוכנית וכל ' + ds.length + ' ימי האימון שבה יימחקו. התרגילים עצמם נשארים במאגר.', 'מחיקה');
+            if(!ok) return;
+            try{
+              for(var i=0;i<ds.length;i++){ await write(function(){ return state.col.doc(ds[i].id).delete(); }); }
+              if(!g.virtual) await write(function(){ return state.col.doc(g.id).delete(); });
+              state.planOpen = null; toast('התוכנית נמחקה'); render();
+            }catch(e){ toast('המחיקה נכשלה. נסה שוב.', true); }
+          }}))),
+      h('h1', {text:g.name}),
+      g.note ? h('p', {class:'sub', text:g.note}) : null,
+      h('p', {class:'sub', style:'margin-top:-12px', text:'לחץ על שם תרגיל להדגמה והסבר.'}));
+    ds.forEach(function(day){
+      var list = h('div', {class:'planlist'});
+      day.items.forEach(function(it, i){
+        var ex = it.ex ? state.items.filter(function(x){ return x.id === it.ex; })[0] : null;
+        var hasDemo = ex && demoOf(ex) && Demo.has(demoOf(ex));
+        var name = ex
+          ? h('button', {class:'planname', type:'button', onclick:function(){ openDetail(ex); }}, it.label, hasDemo ? h('span', {class:'go', text:' ▶'}) : null)
+          : h('span', {class:'planname plain', text:it.label});
+        list.append(h('div', {class:'planrow'}, name,
+          h('button', {class:'btn small', type:'button', text:'עריכה', onclick:function(){ openPlanEdit(day, i); }}),
+          h('div', {class:'sets', text: it.sets && it.sets.length ? '⁦' + it.sets.map(fmt).join(' → ') + '⁩ ק״ג' : 'לא נרשם משקל'})));
+      });
+      if(!day.items.length) list.append(h('p', {class:'sub', style:'margin:8px 0', text:'אין עדיין תרגילים ביום הזה.'}));
+      mount.append(h('section', {class:'card'},
+        h('div', {class:'sheet-head'}, h('h2', {style:'margin:0', text:day.title}),
+          h('button', {class:'btn small', type:'button', text:'שם / מחיקה', onclick:function(){ openDayForm(g.id, day); }})),
+        list,
+        h('div', {class:'row', style:'margin-top:10px'}, h('button', {class:'btn small', type:'button', text:'+ תרגיל', onclick:function(){ openAddExercise(day); }}))));
+    });
+    mount.append(h('button', {class:'btn primary', type:'button', text:'+ יום אימון', onclick:function(){ openDayForm(g.id, null); }}));
+  }
+  function draw(){
+    var g = state.planOpen && planGroups().filter(function(x){ return x.id === state.planOpen; })[0];
+    var mn = state.planOpen && state.menus.filter(function(x){ return x.id === state.planOpen; })[0];
+    if(g) drawGroup(g); else if(mn) drawMenu(mn); else { state.planOpen = null; drawList(); }
+  }
+  refreshPage = draw; draw();
+}
+
+function pageExercises(view){
+  var search = h('input', {class:'search', id:'q', type:'search', placeholder:'חיפוש תרגיל', 'aria-label':'חיפוש תרגיל', value:state.q, autocomplete:'off'});
+  var chips = h('div', {class:'chips', role:'group', 'aria-label':'סינון לפי קבוצת שריר'});
+  var list = h('div', {class:'list'});
+  var title = h('h1', {text:'מאגר תרגילים'});
+  search.addEventListener('input', function(){ state.q = search.value; drawList(); });
+  function drawChips(){
+    chips.replaceChildren();
+    ['all'].concat(MUSCLES).forEach(function(m){
+      chips.append(h('button', {class:'chip', type:'button', 'aria-pressed': state.filter === m ? 'true' : 'false',
+        text: m === 'all' ? 'הכל' : m, onclick:function(){ state.filter = m; drawChips(); drawList(); }}));
+    });
+  }
+  function drawList(){
+    list.replaceChildren();
+    var q = state.q.trim().toLowerCase();
+    var shown = sortedItems().filter(function(x){
+      return (state.filter === 'all' || x.muscle === state.filter) &&
+             (!q || x.name.toLowerCase().indexOf(q) !== -1 || (x.description || '').toLowerCase().indexOf(q) !== -1);
+    });
+    title.textContent = 'מאגר תרגילים (' + shown.length + ')';
+    if(!shown.length){
+      list.append(h('div', {class:'empty-state', text: state.items.length ? 'לא נמצאו תרגילים. נסה חיפוש או סינון אחר.' : 'אין עדיין תרגילים. לחץ על "תרגיל חדש" כדי להוסיף.'}));
+      return;
+    }
+    shown.forEach(function(x){
+      var d = demoOf(x);
+      list.append(h('button', {class:'ex', type:'button', onclick:function(){ openDetail(x); }},
+        h('div', {class:'ex-head'}, h('div', {class:'ex-name', text:x.name}), h('span', {class:'tag' + (x.builtin ? '' : ' mine'), text:x.muscle})),
+        x.description ? h('p', {class:'ex-desc', text:x.description}) : null,
+        h('span', {class:'ex-more', text: d && Demo.has(d) ? '▶ הדגמה והסבר' : 'פרטים'})));
+    });
+  }
+  var fab = h('button', {class:'btn primary fab', type:'button', text:'+ תרגיל חדש', onclick:function(){ openForm(null); }});
+  view.append(title, h('div', {class:'toolbar'}, search, chips), list, fab);
+  drawChips(); drawList();
+  refreshPage = drawList;
+}
+
+/* ---------- router ---------- */
+function currentGate(){
+  if(state.error) return 'error';
+  if(!state.ready) return 'loading';
+  return 'app';
+}
+function render(){
+  var gate = currentGate();
+  state.gate = gate;
+  var hash = location.hash;
+  var page = {'#exercises':'exercises', '#plan':'plan', '#photos':'photos', '#journal':'journal'}[hash] || 'home';
+  $('tabs').classList.toggle('hidden', gate !== 'app');
+  ['home','plan','exercises','photos','journal'].forEach(function(p){ $('tab-' + p).setAttribute('aria-current', page === p ? 'page' : 'false'); });
+  var view = $('view');
+  view.replaceChildren();
+  refreshPage = function(){};
+  window.scrollTo(0, 0);
+  if(gate === 'error') view.append(errorView());
+  else if(gate === 'loading') view.append(loadingView());
+  else ({home:pageHome, exercises:pageExercises, plan:pagePlan, photos:pagePhotos, journal:pageJournal})[page](view);
+}
+window.addEventListener('hashchange', function(){ if(state.gate === 'app'){ closeAllSheets(); render(); } });
+
+/* ---------- start ---------- */
+async function init(){
+  $('today').textContent = new Date().toLocaleDateString('he-IL', {weekday:'long', day:'numeric', month:'long'});
+  render();
+  var timer = setTimeout(function(){ state.slow = true; if(state.gate === 'loading') render(); }, 10000);
+  var user = null, db = null, uid = null;
+  try{
+    if(typeof claude !== 'undefined'){
+      user = await claude.use('user');
+      db = await claude.use('db');
+      uid = user ? await user.id() : null;
+    }
+  }catch(e){}
+  if(!db || !uid){ clearTimeout(timer); state.error = 'nosave'; render(); return; }
+  state.col = db.collection('data/users/' + uid);
+  state.col.onSnapshot(function(snap){
+    var items = [], photos = [], notebooks = [], notes = [], groups = [], menus = [], meals = [], reminders = [], hasMeta = false, metaV = 1, hasAuth = false, weights = [], workouts = {}, prs = {}, prHist = {}, plan = [];
+    snap.docs.forEach(function(d){
+      var v = d.data() || {};
+      if(d.id === 'meta'){ hasMeta = true; metaV = Number(v.v) || 1; }
+      else if(d.id === 'auth') hasAuth = true;
+      else if(d.id === 'cfg_body') state.body = {cm:Number(v.cm) || 0, age:Number(v.age) || 0, sex:v.sex === 'm' || v.sex === 'f' ? v.sex : ''};
+      else if(d.id === 'cfg_height' && !state.body) state.body = {cm:Number(v.cm) || 0, age:0, sex:''};
+      else if(d.id.indexOf('w_') === 0 && typeof v.kg === 'number' && v.date) weights.push({id:d.id, date:String(v.date), kg:v.kg});
+      else if(d.id.indexOf('wo_') === 0 && v.date) workouts[String(v.date)] = true;
+      else if(d.id.indexOf('mn_') === 0) menus.push({id:d.id, name:String(v.name || 'תפריט'), note:String(v.note || ''), created:Number(v.created) || 0});
+      else if(d.id.indexOf('ml_') === 0 && Array.isArray(v.items)) meals.push({id:d.id, menu:String(v.menu || ''), order:Number(v.order) || 0, title:String(v.title || ''), items:v.items.map(function(f){ return {name:String(f.name || ''), amount:String(f.amount || ''), kcal:Number(f.kcal) || 0, protein:Number(f.protein) || 0}; })});
+      else if(d.id.indexOf('pg_') === 0) groups.push({id:d.id, name:String(v.name || 'תוכנית'), note:String(v.note || ''), order:Number(v.order) || 0, created:Number(v.created) || 0});
+      else if(d.id.indexOf('rm_') === 0 && v.text) reminders.push({id:d.id, text:String(v.text), created:Number(v.created) || 0});
+      else if(d.id.indexOf('ph_') === 0 && v.asset) photos.push({id:d.id, asset:String(v.asset), date:String(v.date || ''), note:String(v.note || ''), added:Number(v.added) || 0});
+      else if(d.id.indexOf('jn_') === 0) notebooks.push({id:d.id, name:String(v.name || 'יומן'), created:Number(v.created) || 0});
+      else if(d.id.indexOf('jt_') === 0 && v.nb) notes.push({id:d.id, nb:String(v.nb), text:String(v.text || ''), created:Number(v.created) || 0});
+      else if(d.id.indexOf('prh_') === 0 && v.muscle){ (prHist[v.muscle] = prHist[v.muscle] || []).push({id:d.id, exercise:String(v.exercise || ''), kg:Number(v.kg) || 0, reps:Number(v.reps) || 0, date:String(v.date || '')}); }
+      else if(d.id.indexOf('pr_') === 0 && v.muscle) prs[String(v.muscle)] = {muscle:String(v.muscle), exercise:String(v.exercise || ''), kg:Number(v.kg) || 0, reps:Number(v.reps) || 0, date:String(v.date || ''), updated:Number(v.updated) || 0};
+      else if(d.id.indexOf('plan_') === 0 && Array.isArray(v.items)){
+        plan.push({id:d.id, group:String(v.group || 'pg_1'), order:Number(v.order) || 0, title:String(v.title || ''), items:v.items.map(function(it){
+          return {label:String(it.label || ''), ex:String(it.ex || ''), sets:Array.isArray(it.sets) ? it.sets.map(Number).filter(function(n){ return isFinite(n); }) : []}; })});
+      }
+      else if(d.id.indexOf('ex_') === 0){
+        items.push({id:d.id, name:String(v.name || ''), muscle:String(v.muscle || ''), description:String(v.description || ''),
+          builtin:!!v.builtin, tip: typeof v.tip === 'string' ? v.tip : undefined, demo: typeof v.demo === 'string' ? v.demo : undefined});
+      }
+    });
+    Object.keys(prHist).forEach(function(k){ prHist[k].sort(function(a,b){ return a.date < b.date ? 1 : -1; }); });
+    plan.sort(function(a,b){ return a.order - b.order; });
+    var confirmed = !snap.metadata.fromCache;
+    state.items = items; state.hasMeta = hasMeta; state.metaV = metaV; state.weights = weights; state.workouts = workouts; state.prs = prs; state.prHist = prHist; state.plan = plan; state.photos = photos; state.notebooks = notebooks; state.notes = notes; state.groups = groups; state.menus = menus; state.meals = meals; state.reminders = reminders;
+    // The old password record is no longer used: remove it.
+    if(confirmed && hasAuth) state.col.doc('auth').delete().catch(function(){});
+    if(confirmed){ clearTimeout(timer); state.ready = true; state.slow = false; seedIfNeeded(); }
+    else if(items.length || hasMeta){ state.ready = true; }
+    if(currentGate() !== state.gate) render(); else if(Date.now() >= (state.skipRedraw || 0)) refreshPage();
+  }, function(){
+    clearTimeout(timer); state.error = 'fail'; render();
+  });
+}
+init();
+})();
+</script>
+<script>if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(function(){}); }</script>
+</body>
+</html>
