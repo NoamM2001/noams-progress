@@ -158,6 +158,21 @@ nav.tabs a[aria-current="page"]{color:var(--accent);background:var(--surface)}
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .photo span{position:absolute;bottom:4px;inset-inline-start:4px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:1px 6px;border-radius:99px}
 .bigphoto{display:block;width:100%;max-height:60vh;object-fit:contain;background:var(--bg);border-radius:12px;margin-bottom:12px}
+.subtabs{display:flex;gap:4px;padding:4px;margin:0 0 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.subtabs button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+.subtabs button[aria-selected="true"]{background:var(--surface-2);color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+.manual{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.manualrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:6px;align-items:center}
+.manualrow input{min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%;min-width:0}
+.target{font-family:var(--font-display);font-weight:800;font-size:28px;line-height:1.15;color:var(--accent);margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.celebrate{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden;display:grid;place-items:start center;padding-top:22vh}
+.cel-card{background:var(--surface);border:2px solid var(--accent);border-radius:18px;padding:18px 26px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.55);max-width:86vw;animation:celpop 4s ease both}
+.cel-star{font-size:44px;line-height:1;color:var(--accent)}
+.cel-title{font-family:var(--font-display);font-weight:800;font-size:30px;margin-top:4px}
+.cel-sub{color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+@keyframes celpop{0%{opacity:0;transform:scale(.6)}8%{opacity:1;transform:scale(1.08)}14%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+.cf{position:absolute;top:-24px;border-radius:2px;animation-name:cffall;animation-timing-function:linear;animation-fill-mode:both}
+@keyframes cffall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),105vh) rotate(var(--rot))}}
 .albums{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .album{display:grid;gap:6px;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);cursor:pointer;text-align:start;font:inherit;color:inherit}
 .album:hover{border-color:var(--muted)}
@@ -318,9 +333,9 @@ nav.tabs a{line-height:1.15;text-align:center}
 </div>
 <nav class="tabs hidden" id="tabs" aria-label="ניווט ראשי"><div class="in">
   <a href="#plan" id="tab-plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v2h6V4M9 11h6M9 15h6"/></svg>תוכניות ותפריטים</a>
-  <a href="#exercises" id="tab-exercises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>תרגילים</a>
+  <a href="#exercises" id="tab-exercises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>אימונים ותרגילים</a>
   <a href="#home" id="tab-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>דשבורד</a>
-  <a href="#photos" id="tab-photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg>תמונות</a>
+  <a href="#photos" id="tab-photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg>מחשבונים ותמונות</a>
   <a href="#journal" id="tab-journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2V4z"/><path d="M9 9h6M9 13h6"/></svg>יומן</a>
 </div></nav>
 <div id="layer"></div>
@@ -1140,7 +1155,7 @@ function confirmBox(title, text, okLabel){
 }
 
 /* ---------- state ---------- */
-var state = { col:null, items:[], hasMeta:false, metaV:1, plan:[], photos:[], notebooks:[], notes:[], nbOpen:null, groups:[], menus:[], meals:[], planOpen:null, reminders:[], albums:[], alOpen:null, recs:[], profile:{first:''}, chartRange:'all', weights:[], workouts:{}, ready:false, error:null, filter:'all', q:'', seeding:false, slow:false , gate:null };
+var state = { col:null, items:[], hasMeta:false, metaV:1, plan:[], photos:[], notebooks:[], notes:[], nbOpen:null, exTab:'lib', phTab:'photos', trFilter:'all', groups:[], menus:[], meals:[], planOpen:null, reminders:[], albums:[], alOpen:null, recs:[], profile:{first:''}, chartRange:'all', weights:[], workouts:{}, ready:false, error:null, filter:'all', q:'', seeding:false, slow:false , gate:null };
 var refreshPage = function(){};
 
 function sortedItems(){
@@ -1334,6 +1349,41 @@ function openWeek(){
   });
 }
 
+function subTabs(items, cur, on){
+  return h('div', {class:'subtabs', role:'tablist'}, items.map(function(it){
+    return h('button', {type:'button', role:'tab', 'aria-selected': cur === it[0] ? 'true' : 'false', text:it[1], onclick:function(){ on(it[0]); }});
+  }));
+}
+
+// Small celebration: a banner plus falling confetti (confetti is skipped when the device asks for less motion).
+function celebrate(title, sub){
+  var old = document.querySelector('.celebrate'); if(old) old.remove();
+  var wrap = h('div', {class:'celebrate', role:'status', 'aria-live':'polite'},
+    h('div', {class:'cel-card'}, h('div', {class:'cel-star', 'aria-hidden':'true', text:'★'}), h('div', {class:'cel-title', text:title}), h('div', {class:'cel-sub', text:sub || ''})));
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!calm){
+    var colors = ['#ff5b22', '#ffd23f', '#3ddc97', '#4cc9f0', '#f72585', '#ffffff'];
+    for(var i = 0; i < 44; i++){
+      var c = h('i', {class:'cf', 'aria-hidden':'true'});
+      c.style.left = (Math.random() * 100) + '%'; c.style.background = colors[i % colors.length];
+      c.style.width = (6 + Math.random() * 6) + 'px'; c.style.height = (10 + Math.random() * 8) + 'px';
+      c.style.animationDelay = (Math.random() * 0.6) + 's'; c.style.animationDuration = (1.8 + Math.random() * 1.4) + 's';
+      c.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); c.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      wrap.append(c);
+    }
+  }
+  document.body.append(wrap);
+  setTimeout(function(){ wrap.remove(); }, 4200);
+}
+
+// Progressive overload: the next small step after a record.
+// 8 reps or more -> add a little weight and go back to 8 reps. Fewer than 8 -> same weight, one more rep.
+function overload(r){
+  var inc = r.kg < 20 ? 1 : (r.kg < 100 ? 2.5 : 5);
+  if(r.reps >= 8) return {kg:r.kg + inc, reps:8, note:'מוסיפים מעט משקל וחוזרים ל-8 חזרות. אם לא יוצא, הישאר במשקל הקודם עוד אימון.'};
+  return {kg:r.kg, reps:r.reps + 1, note:'אותו משקל, חזרה אחת יותר. כשתגיע ל-8 חזרות נעלה משקל.'};
+}
+
 /* ---------- records: one per exercise ----------
    Every saved record is a history doc prh_* {ex, muscle, exercise, kg, reps, date, added}.
    The current record of an exercise is its newest history entry.
@@ -1361,10 +1411,26 @@ function recMuscles(groups){ return MUSCLES.concat(Object.keys(groups).filter(fu
 function recText(r){ return '⁦' + fmt(r.kg) + ' × ' + r.reps + '⁩'; }
 function exercisesWithRecords(){ var n = 0, g = recGroups(); Object.keys(g).forEach(function(m){ g[m].forEach(function(t){ if(t.recs.length) n++; }); }); return n; }
 
-function openRecords(startKey){
+function findRecGroup(key){
+  var g = recGroups(), ms = Object.keys(g);
+  for(var i = 0; i < ms.length; i++) for(var j = 0; j < g[ms[i]].length; j++) if(g[ms[i]][j].key === key) return g[ms[i]][j];
+  return null;
+}
+// Saves one record for exercise group t. Celebrates when it beats the best earlier weight or the best estimated 1RM.
+async function commitRecord(t, k, r, date){
+  var rec = {ex: t.x ? t.x.id : '', muscle:t.muscle, exercise:t.name, kg:k, reps:r, date:date, added:Date.now()};
+  var before = (findRecGroup(t.key) || t).recs, bestKg = 0, best1 = 0;
+  before.forEach(function(x){ bestKg = Math.max(bestKg, x.kg); best1 = Math.max(best1, e1rm(x.kg, x.reps)); });
+  var beat = !before.length ? 'first' : (k > bestKg + 1e-9 || e1rm(k, r) > best1 + 1e-9) ? 'new' : '';
+  await write(function(){ return state.col.doc('prh_' + Date.now().toString(36) + Math.random().toString(36).slice(2,5)).set(rec); });
+  if(beat) celebrate(beat === 'first' ? 'השיא הראשון שלך!' : 'שיא חדש!', t.name + ' · ' + recText(rec));
+  else toast('השיא נשמר');
+}
+
+function openRecords(startKey, prefill){
   openSheet(function(sheet, close){
     var body = h('div'); sheet.append(body);
-    var openKey = startKey || null, built = null, histBox = null, curBox = null, openMus = {};
+    var pre = prefill || null, openKey = startKey || null, built = null, histBox = null, curBox = null, openMus = {};
     function find(key){
       var g = recGroups(), ms = Object.keys(g);
       for(var i=0;i<ms.length;i++) for(var j=0;j<g[ms[i]].length;j++) if(g[ms[i]][j].key === key) return g[ms[i]][j];
@@ -1415,6 +1481,7 @@ function openRecords(startKey){
       var kg = h('input', {type:'text', inputmode:'decimal', placeholder:'ק״ג', 'aria-label':'משקל'});
       var reps = h('input', {type:'text', inputmode:'numeric', placeholder:'חזרות', 'aria-label':'חזרות'});
       var date = h('input', {type:'date', 'aria-label':'תאריך', value:ymd(new Date())});
+      if(pre){ kg.value = fmt(pre.kg); reps.value = String(pre.reps); pre = null; } // coming from the training page with a target
       var err = h('div', {class:'err', role:'alert'});
       var save = h('button', {class:'btn primary', type:'button', text:'שמירת שיא'});
       save.addEventListener('click', async function(){
@@ -1423,11 +1490,9 @@ function openRecords(startKey){
         if(!(r >= 1 && r <= 100)){ err.textContent = 'הכנס מספר חזרות.'; return; }
         if(!date.value){ err.textContent = 'בחר תאריך.'; return; }
         save.disabled = true; err.textContent = '';
-        var rec = {ex: t.x ? t.x.id : '', muscle:t.muscle, exercise:t.name, kg:k, reps:r, date:date.value, added:Date.now()};
         try{
-          await write(function(){ return state.col.doc('prh_' + Date.now().toString(36) + Math.random().toString(36).slice(2,5)).set(rec); });
+          await commitRecord(t, k, r, date.value);
           kg.value = ''; reps.value = '';
-          toast('השיא נשמר');
         }catch(e){ err.textContent = 'השמירה נכשלה.'; }
         save.disabled = false;
       });
@@ -1682,11 +1747,11 @@ async function deletePhotoDoc(p, assets){
   await write(function(){ return state.col.doc(p.id).delete(); });
 }
 
-function pagePhotos(view){
+function pagePhotosAlbums(view){
   var mount = h('div'); view.append(mount);
   function cover(ph){ return h('div', {class:'cover'}, ph.length ? h('img', {src:blobUrl(ph[0].asset), alt:'', loading:'lazy'}) : '＋'); }
   function drawList(){
-    mount.replaceChildren(h('h1', {text:'תמונות התקדמות'}),
+    mount.replaceChildren(h('h2', {text:'תמונות התקדמות'}),
       h('p', {class:'sub', text:'צור כמה אלבומים שתרצה והעלה לכל אחד את התמונות שתבחר. התמונות נשמרות בענן הפרטי שלך, ורק אחרי התחברות.'}),
       h('div', {class:'row', style:'margin-bottom:14px'}, h('button', {class:'btn primary', type:'button', text:'+ אלבום חדש', onclick:function(){ openAlbumForm(null); }})));
     var cards = state.albums.slice().sort(function(a,b){ return b.created - a.created; }).map(function(al){
@@ -1731,6 +1796,60 @@ function pagePhotos(view){
     if(al) drawAlbum(al); else drawList(); // a new album may not have arrived yet: keep alOpen so it opens when it does
   }
   refreshPage = draw; draw();
+}
+
+/* ---------- calculators (BMI moved here from the dashboard, plus 1RM) ---------- */
+function oneRmCard(){
+  var groups = recGroups(), withRec = [];
+  Object.keys(groups).forEach(function(m){ groups[m].forEach(function(t){ if(t.recs.length) withRec.push(t); }); });
+  var pick = h('select', {id:'rm-ex', 'aria-label':'בחירת תרגיל עם שיא'}, h('option', {value:'', text:'מילוי מתוך שיא קיים (לא חובה)'}),
+    withRec.map(function(t){ return h('option', {value:t.key, text:t.name + ' · ' + t.muscle}); }));
+  var kg = h('input', {id:'rm-kg', type:'text', inputmode:'decimal', placeholder:'80', autocomplete:'off'});
+  var reps = h('input', {id:'rm-reps', type:'text', inputmode:'numeric', placeholder:'5', autocomplete:'off'});
+  var out = h('div', {style:'margin-top:4px;min-height:48px', 'aria-live':'polite'});
+  function calc(){
+    var k = num(kg.value), r = parseInt(reps.value, 10);
+    out.replaceChildren();
+    if(!(k > 0 && k <= 1000 && r >= 1 && r <= 30)){ out.append(h('p', {class:'sub', text:'הכנס משקל ומספר חזרות שביצעת כדי לראות את ההערכה.'})); return; }
+    var e = e1rm(k, r);
+    out.append(h('div', {style:'font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1.1', text:'⁦' + fmt(e) + '⁩ ק״ג'}),
+      h('div', {style:'color:var(--accent);font-weight:700', text:'שיא חזרה אחת משוער (1RM)'}));
+    if(r > 12) out.append(h('p', {class:'sub', style:'margin-top:6px', text:'מעל 12 חזרות ההערכה פחות מדויקת.'}));
+    out.append(h('div', {class:'hint', style:'margin:12px 0 6px', text:'משקל לפי אחוז מה-1RM'}),
+      h('div', {class:'bars'}, [[95,2],[90,4],[85,6],[80,8],[75,10],[70,12],[65,15],[60,20]].map(function(p){
+        return h('div', {class:'prline'}, h('span', {class:'pm', text:p[0] + '%'}), h('span', {class:'pe', text:'בערך ' + p[1] + ' חזרות'}),
+          h('span', {class:'pv', text:'⁦' + fmt(Math.round(e * p[0] / 100 * 2) / 2) + ' ק״ג⁩'}));
+      })),
+      h('p', {class:'sub', style:'margin-top:10px', text:'הערכה לפי נוסחת Epley. זו הערכה בלבד, ולא מבצעים ניסיון אמיתי של חזרה אחת בלי ספוטר.'}));
+  }
+  pick.addEventListener('change', function(){
+    var t = withRec.filter(function(x){ return x.key === pick.value; })[0];
+    if(t){ kg.value = fmt(t.recs[0].kg); reps.value = String(t.recs[0].reps); }
+    calc();
+  });
+  [kg, reps].forEach(function(i){ i.addEventListener('input', calc); });
+  calc();
+  return h('section', {class:'card'}, h('h2', {text:'מחשבון 1RM'}),
+    h('p', {class:'sub', style:'margin-bottom:10px', text:'מעריך כמה היית מרים בחזרה אחת, לפי סט שביצעת.'}),
+    h('div', {class:'field'}, pick),
+    h('div', {class:'row', style:'gap:12px'},
+      h('div', {class:'field', style:'flex:1;margin-bottom:8px'}, h('label', {for:'rm-kg', text:'משקל (ק״ג)'}), kg),
+      h('div', {class:'field', style:'flex:1;margin-bottom:8px'}, h('label', {for:'rm-reps', text:'חזרות'}), reps)),
+    out);
+}
+function pageCalc(view){
+  view.append(bmiCard(), oneRmCard());
+  refreshPage = function(){}; // do not redraw while numbers are being typed
+}
+function pagePhotos(view){
+  var mount = h('div'); view.append(mount);
+  function draw(){
+    mount.replaceChildren(h('h1', {text:'מחשבונים ותמונות'}),
+      subTabs([['photos', 'תמונות'], ['calc', 'מחשבונים']], state.phTab, function(t){ state.phTab = t; draw(); }));
+    var body = h('div'); mount.append(body);
+    (state.phTab === 'calc' ? pageCalc : pagePhotosAlbums)(body);
+  }
+  draw();
 }
 
 /* ---------- journal ---------- */
@@ -2048,7 +2167,6 @@ function pageHome(view){
             h('span', {class:'n', text:counts[m]}));
         })),
         h('div', {class:'row', style:'margin-top:16px'}, h('a', {class:'btn', href:'#exercises', text:'לכל התרגילים'}))),
-      bmiCard(),
       h('section', {class:'card'},
         h('h2', {text:'הנתונים שלך'}),
         h('p', {class:'sub', style:'margin-bottom:12px', text:'הנתונים והתמונות מסונכרנים אוטומטית בין המכשירים שלך דרך חשבון פרטי, ורק אתה רואה אותם. אפשר גם לשמור עותק גיבוי לקובץ.'}),
@@ -2463,11 +2581,11 @@ function pagePlan(view){
   refreshPage = draw; draw();
 }
 
-function pageExercises(view){
+function pageExLib(view){
   var search = h('input', {class:'search', id:'q', type:'search', placeholder:'חיפוש תרגיל', 'aria-label':'חיפוש תרגיל', value:state.q, autocomplete:'off'});
   var chips = h('div', {class:'chips', role:'group', 'aria-label':'סינון לפי קבוצת שריר'});
   var list = h('div', {class:'list'});
-  var title = h('h1', {text:'מאגר תרגילים'});
+  var title = h('h2', {text:'מאגר תרגילים'});
   search.addEventListener('input', function(){ state.q = search.value; drawList(); });
   function drawChips(){
     chips.replaceChildren();
@@ -2500,6 +2618,77 @@ function pageExercises(view){
   view.append(title, h('div', {class:'toolbar'}, search, chips), list, fab);
   drawChips(); drawList();
   refreshPage = drawList;
+}
+
+// "Enter my own weight": a person can lift something other than the suggestion and save it as the new record.
+function manualRow(t, nx){
+  var d = (state.trDraft = state.trDraft || {})[t.key] || (state.trDraft[t.key] = {kg:'', reps:''});
+  var kg = h('input', {type:'text', inputmode:'decimal', placeholder:fmt(nx.kg), 'aria-label':'המשקל שהרמת ב' + t.name, value:d.kg});
+  var reps = h('input', {type:'text', inputmode:'numeric', placeholder:String(nx.reps), 'aria-label':'מספר חזרות ב' + t.name, value:d.reps});
+  var err = h('div', {class:'err', role:'alert'});
+  var go = h('button', {class:'btn small', type:'button', text:'עדכון ידני'});
+  kg.addEventListener('input', function(){ d.kg = kg.value; });
+  reps.addEventListener('input', function(){ d.reps = reps.value; });
+  go.addEventListener('click', async function(){
+    var k = num(kg.value), r = parseInt(reps.value, 10);
+    if(!(k > 0 && k <= 1000)){ err.textContent = 'הכנס את המשקל שהרמת.'; kg.focus(); return; }
+    if(!(r >= 1 && r <= 100)){ err.textContent = 'הכנס מספר חזרות.'; reps.focus(); return; }
+    go.disabled = true; err.textContent = '';
+    try{ await commitRecord(t, k, r, ymd(new Date())); d.kg = ''; d.reps = ''; kg.value = ''; reps.value = ''; }
+    catch(e){ err.textContent = 'השמירה נכשלה.'; }
+    go.disabled = false;
+  });
+  return h('div', {class:'manual'}, h('div', {class:'hint', text:'הרמת משהו אחר? הזן משקל וחזרות בעצמך'}),
+    h('div', {class:'manualrow'}, kg, reps, go), err);
+}
+
+function pageTrain(view){
+  var mount = h('div'); view.append(mount);
+  function draw(){
+    var groups = recGroups(), all = [];
+    Object.keys(groups).forEach(function(m){ groups[m].forEach(function(t){ if(t.recs.length) all.push(t); }); });
+    var muscles = MUSCLES.filter(function(m){ return all.some(function(t){ return t.muscle === m; }); });
+    if(state.trFilter !== 'all' && muscles.indexOf(state.trFilter) === -1) state.trFilter = 'all';
+    var shown = all.filter(function(t){ return state.trFilter === 'all' || t.muscle === state.trFilter; })
+      .sort(function(a,b){ var x = a.recs[0], y = b.recs[0]; return x.date === y.date ? y.added - x.added : (x.date < y.date ? 1 : -1); });
+    mount.replaceChildren(h('h2', {text:'עומס מתקדם'}),
+      h('p', {class:'sub', text:'כדי להתקדם צריך להעלות את העומס בהדרגה, במשקל או בחזרות. לפי השיאים שהזנת, זה היעד הבא שכדאי לנסות בכל תרגיל.'}));
+    if(!all.length){
+      mount.append(h('div', {class:'empty-state', text:'עוד אין שיאים, ולכן אין מה להמליץ. הזן שיא בתרגיל כלשהו וההמלצה תופיע כאן.'}),
+        h('div', {class:'row', style:'margin-top:12px'}, h('button', {class:'btn primary', type:'button', text:'הזנת שיא', onclick:function(){ openRecords(); }})));
+      return;
+    }
+    if(muscles.length > 1) mount.append(h('div', {class:'chips', style:'margin-bottom:12px', role:'group', 'aria-label':'סינון לפי שריר'}, ['all'].concat(muscles).map(function(m){
+      return h('button', {class:'chip', type:'button', 'aria-pressed': state.trFilter === m ? 'true' : 'false', text: m === 'all' ? 'הכל' : m, onclick:function(){ state.trFilter = m; draw(); }});
+    })));
+    mount.append(h('div', {class:'list'}, shown.map(function(t){
+      var top = t.recs[0], nx = overload(top);
+      return h('section', {class:'card'},
+        h('div', {class:'sheet-head', style:'margin-bottom:6px'}, h('h2', {style:'margin:0', text:t.name}), h('span', {class:'tag', text:t.muscle})),
+        h('div', {class:'hint', text:'השיא שלך עכשיו · ' + shortDate(top.date)}),
+        h('div', {style:'font-weight:700;font-size:18px;font-variant-numeric:tabular-nums', text:recText(top) + ' ק״ג × חזרות'}),
+        h('div', {class:'hint', style:'margin-top:10px', text:'עכשיו נסה'}),
+        h('div', {class:'target', text:'⁦' + fmt(nx.kg) + '⁩ ק״ג × ' + nx.reps + ' חזרות'}),
+        h('p', {class:'sub', style:'margin-bottom:10px', text:nx.note}),
+        h('div', {class:'row'},
+          h('button', {class:'btn primary small', type:'button', text:'הצלחתי, עדכון שיא', onclick:function(){ openRecords(t.key, {kg:nx.kg, reps:nx.reps}); }}),
+          h('button', {class:'btn small', type:'button', text:'כל השיאים', onclick:function(){ openRecords(t.key); }})),
+        manualRow(t, nx));
+    })));
+    mount.append(h('p', {class:'sub', style:'margin-top:14px', text:'חימום לפני כל תרגיל, טכניקה נקייה לפני משקל, ועם משקל כבד כדאי ספוטר. אלה המלצות כלליות ולא תוכנית אישית.'}));
+  }
+  refreshPage = draw; draw();
+}
+
+function pageExercises(view){
+  var mount = h('div'); view.append(mount);
+  function draw(){
+    mount.replaceChildren(h('h1', {text:'אימונים ותרגילים'}),
+      subTabs([['lib', 'תרגילים'], ['train', 'אימונים']], state.exTab, function(t){ state.exTab = t; draw(); }));
+    var body = h('div'); mount.append(body);
+    (state.exTab === 'train' ? pageTrain : pageExLib)(body);
+  }
+  draw();
 }
 
 /* ---------- router ---------- */
