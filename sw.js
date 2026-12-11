@@ -3,7 +3,7 @@
    Strategy: show the saved copy right away, and fetch a fresh one in the background
    for next time (so updates arrive on the following launch).
    Change VERSION when you want to force everyone onto new files. */
-const VERSION = 'np-v6';
+const VERSION = 'np-v7';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

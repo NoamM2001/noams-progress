@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0d0f12">
+<meta name="theme-color" content="#08090a">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,18 +14,19 @@
 <title>My Progress</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Rubik:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: one narrow column (phone first), sticky header, fixed bottom tab bar. */
 :root{
-  --bg:#0d0f12;
-  --surface:#161a1f;
-  --surface-2:#1e242b;
-  --line:#2a313a;
-  --text:#eef1f4;
-  --muted:#8e98a5;
-  --accent:#ff5b22;
-  --accent-ink:#1a0a03;
+  --bg:#08090a;
+  --surface:#17191c;
+  --surface-2:#202328;
+  --line:#2a2d32;
+  --text:#f1f2ee;
+  --muted:#8b8f96;
+  --accent:#b4ff39;
+  --accent-ink:#0c0d0f;
+  --glow:0 0 18px -4px rgba(180,255,57,.7);
   --danger:#ff6b6b;
   --ok:#4cc38a;
   --font-display:'Rubik','Heebo',system-ui,sans-serif;
@@ -38,7 +39,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #app{max-width:760px;margin:0 auto;min-height:100%;padding:0 16px calc(88px + env(safe-area-inset-bottom));}
-header.top{position:sticky;top:0;z-index:5;background:rgba(13,15,18,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin:0 -16px;padding-left:16px;padding-right:16px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(8,9,10,.74);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin:0 -16px;padding-left:16px;padding-right:16px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.1;letter-spacing:.2px;white-space:nowrap}
 .today{font-size:12px;min-width:0;line-height:1.3}
 .brand b{color:var(--accent)}
@@ -80,7 +81,7 @@ h2{font-size:17px;font-weight:600;margin-bottom:12px}
 .ex-desc{color:var(--muted);font-size:14px;margin:0;overflow-wrap:anywhere}
 .ex-actions{display:flex;gap:8px;justify-content:flex-start}
 .empty-state{text-align:center;color:var(--muted);padding:36px 12px;border:1px dashed var(--line);border-radius:14px}
-nav.tabs{position:fixed;inset-inline:0;bottom:0;z-index:6;background:rgba(13,15,18,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;inset-inline:0;bottom:0;z-index:6;background:rgba(17,18,20,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
 nav.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;color:var(--muted);text-decoration:none;font-size:12px;min-height:50px;justify-content:center}
 nav.tabs a svg{width:22px;height:22px}
@@ -252,6 +253,54 @@ nav.tabs a{line-height:1.15;text-align:center}
 .head-actions{display:flex;align-items:center;gap:10px}
 .skeleton{animation:pulse 1.2s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.5}}}
 @media(max-width:380px){.tile .val{font-size:24px}.bar{grid-template-columns:70px 1fr 24px}}
+/* ---------- dark sporty theme: neon green only on what matters ---------- */
+body{background:radial-gradient(ellipse at 50% -10%,#1b2a10 0,transparent 55%),var(--bg)}
+.brand,h1,.tile .val,.recbig,.target,.cel-title{font-weight:900}
+.btn.primary{box-shadow:var(--glow)}
+.chip[aria-pressed="true"]{box-shadow:var(--glow)}
+.target,.prbar .go{text-shadow:0 0 14px rgba(180,255,57,.35)}
+nav.tabs a[aria-current="page"]{font-weight:700;background:transparent}
+nav.tabs a[aria-current="page"] svg{filter:drop-shadow(0 0 5px rgba(180,255,57,.7))}
+.bar .fill{box-shadow:0 0 8px rgba(180,255,57,.45)}
+.tip{background:rgba(180,255,57,.07)}
+.bg{opacity:.55}
+.field select,select.pick{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b4ff39' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 12px center;background-size:18px;padding-inline-end:12px;padding-left:40px}
+select.pick{width:100%;min-height:46px;padding-right:12px;border-radius:12px;border:1px solid var(--line);background-color:var(--surface);font-weight:700}
+a.btn{color:inherit;text-decoration:none}
+.brand{display:flex;align-items:center;gap:8px}
+.logo-ic{flex:none;width:44px;height:34px;padding:4px;border-radius:10px;background:#0c0d0f;border:1px solid var(--line);filter:drop-shadow(0 0 6px rgba(180,255,57,.45))}
+@media(max-width:380px){.logo-ic{width:34px;height:28px}}
+/* weekly volume */
+.vol .bar{grid-template-columns:84px 1fr 44px}
+.vol .bar.zero span:first-child{color:var(--muted)}
+/* progressive overload folders */
+details.musf{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:8px}
+details.musf summary{display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;font-weight:800;list-style:none}
+details.musf summary::-webkit-details-marker{display:none}
+details.musf summary::before{content:'';flex:none;width:9px;height:9px;border-left:2.5px solid var(--accent);border-bottom:2.5px solid var(--accent);transform:rotate(-135deg);transition:transform .2s;margin-inline-end:2px}
+details.musf[open] summary::before{transform:rotate(-45deg)}
+details.musf summary .tag{margin-inline-start:auto}
+details.musf summary .tag.has{color:var(--accent);border-color:rgba(180,255,57,.5)}
+details.musf .inner{display:grid;gap:10px;padding:0 10px 10px}
+details.musf .inner .card{margin:0;background:var(--bg)}
+/* performance analysis */
+.perf-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.perf-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.perf-row .spark{grid-column:1 / -1;display:block;width:100%;height:46px}
+.perf-meta{color:var(--muted);font-size:13px}
+.badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}
+.badge.up{color:var(--accent);border-color:rgba(180,255,57,.5)}
+.badge.flat{color:#ffd23f;border-color:rgba(255,210,63,.45)}
+.pct{font-family:var(--font-display);font-weight:900;font-size:22px;font-variant-numeric:tabular-nums}
+.pct.up{color:var(--accent)}
+/* body measurements */
+.cigrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cigrid .field{margin-bottom:0}
+.cirow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center}
+.cival{font-family:var(--font-display);font-weight:900;font-size:22px;font-variant-numeric:tabular-nums}
+.cidelta{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.cidelta.up{color:var(--accent)}
+details.musf .cihist{display:grid;gap:2px;padding:0 14px 12px}
 </style>
 </head>
 <body>
@@ -328,14 +377,14 @@ nav.tabs a{line-height:1.15;text-align:center}
 </svg>
 </div>
 <div id="app">
-  <header class="top"><div class="brand" dir="ltr">My <b>Progress</b></div><div class="head-actions"><div class="today" id="today"></div></div></header>
+  <header class="top"><div class="brand" dir="ltr"><svg class="logo-ic" viewBox="-44 -34 88 68" aria-hidden="true"><g fill="#b4ff39"><rect x="-30" y="-5" width="60" height="10" rx="2"/><rect x="-31" y="-30" width="10" height="60" rx="4"/><rect x="21" y="-30" width="10" height="60" rx="4"/><rect x="-41" y="-20" width="8" height="40" rx="3"/><rect x="33" y="-20" width="8" height="40" rx="3"/></g></svg>My <b>Progress</b></div><div class="head-actions"><div class="today" id="today"></div></div></header>
   <main id="view" aria-live="polite"></main>
 </div>
 <nav class="tabs hidden" id="tabs" aria-label="ניווט ראשי"><div class="in">
-  <a href="#plan" id="tab-plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v2h6V4M9 11h6M9 15h6"/></svg>תוכניות ותפריטים</a>
-  <a href="#exercises" id="tab-exercises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>אימונים ותרגילים</a>
-  <a href="#home" id="tab-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>דשבורד</a>
-  <a href="#photos" id="tab-photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg>מחשבונים ותמונות</a>
+  <a href="#plan" id="tab-plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v2h6V4M9 11h6M9 15h6"/></svg>תוכניות</a>
+  <a href="#exercises" id="tab-exercises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>אימונים</a>
+  <a href="#home" id="tab-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>ראשי</a>
+  <a href="#photos" id="tab-photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>מדדים</a>
   <a href="#journal" id="tab-journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2V4z"/><path d="M9 9h6M9 13h6"/></svg>יומן</a>
 </div></nav>
 <div id="layer"></div>
@@ -624,17 +673,17 @@ nav.tabs a{line-height:1.15;text-align:center}
   function showLogin(){
     return new Promise(function(resolve){
       var box = document.createElement('div'), mode = 'in';
-      box.setAttribute('style', 'position:fixed;inset:0;z-index:100;background:#0d0f12;display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl;overflow:auto');
+      box.setAttribute('style', 'position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% -10%,#1b2a10 0,transparent 55%),#08090a;display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl;overflow:auto');
       box.innerHTML =
         '<form novalidate style="width:100%;max-width:340px;color:#e8eaed;font-family:system-ui,sans-serif">' +
-        '<h1 style="font-size:30px;margin:0 0 6px;direction:ltr;text-align:right">My <span style="color:#ff5b22">Progress</span></h1>' +
+        '<h1 style="font-size:30px;font-weight:900;margin:0 0 6px;direction:ltr;text-align:right">My <span style="color:#b4ff39;text-shadow:0 0 14px rgba(180,255,57,.35)">Progress</span></h1>' +
         '<p id="np-sub" style="color:#9aa3ad;margin:0 0 14px;font-size:14px">התחברות לאזור האישי</p>' +
         '<div role="tablist" style="display:flex;gap:4px;padding:4px;margin-bottom:14px;background:#16191d;border:1px solid #2a2f36;border-radius:10px">' +
           '<button type="button" id="np-t-in" role="tab">כניסה</button><button type="button" id="np-t-up" role="tab">הרשמה</button></div>' +
         '<input id="np-first" type="text" autocomplete="given-name" maxlength="30" placeholder="שם פרטי" style="' + INPUT_CSS + '">' +
         '<input id="np-em" type="email" autocomplete="username" placeholder="מייל" required style="' + INPUT_CSS + ';direction:ltr">' +
         pwField('np-pw', 'current-password', 'סיסמה') +
-        '<button type="submit" id="np-go" style="width:100%;padding:12px;border:0;border-radius:10px;background:#ff5b22;color:#0d0f12;font-weight:700;font-size:16px;cursor:pointer">כניסה</button>' +
+        '<button type="submit" id="np-go" style="width:100%;padding:12px;border:0;border-radius:10px;background:#b4ff39;color:#0c0d0f;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 0 18px -4px rgba(180,255,57,.7)">כניסה</button>' +
         '<p id="np-err" role="alert" style="color:#ff9b8a;font-size:14px;min-height:20px;margin:10px 0 0"></p></form>';
       document.body.appendChild(box);
       var f = box.querySelector('form'), err = box.querySelector('#np-err'), btn = box.querySelector('#np-go');
@@ -1155,7 +1204,7 @@ function confirmBox(title, text, okLabel){
 }
 
 /* ---------- state ---------- */
-var state = { col:null, items:[], hasMeta:false, metaV:1, plan:[], photos:[], notebooks:[], notes:[], nbOpen:null, exTab:'lib', phTab:'photos', trFilter:'all', groups:[], menus:[], meals:[], planOpen:null, reminders:[], albums:[], alOpen:null, recs:[], profile:{first:''}, chartRange:'all', weights:[], workouts:{}, ready:false, error:null, filter:'all', q:'', seeding:false, slow:false , gate:null };
+var state = { col:null, items:[], hasMeta:false, metaV:1, plan:[], photos:[], notebooks:[], notes:[], nbOpen:null, exTab:'lib', phTab:'photos', trFilter:'all', groups:[], menus:[], meals:[], planOpen:null, reminders:[], albums:[], alOpen:null, recs:[], circ:[], trOpen:{}, perfPlan:'', profile:{first:''}, chartRange:'all', weights:[], workouts:{}, ready:false, error:null, filter:'all', q:'', seeding:false, slow:false , gate:null };
 var refreshPage = function(){};
 
 function sortedItems(){
@@ -1314,6 +1363,26 @@ function openWeek(){
       var days = weekDays(off), cnt = days.filter(function(d){ return box.children[d.getDay()] && box.children[d.getDay()].getAttribute('aria-pressed') === 'true'; }).length;
       label.textContent = (off === 0 ? 'השבוע' : shortDate(ymd(days[0])) + ' עד ' + shortDate(ymd(days[6]))) + ' · ' + cnt + ' אימונים';
     }
+    var pickBox = h('div');
+    function drawPicks(){ // for each marked day of the shown week: which workout from the plan was done (counts the weekly volume)
+      pickBox.replaceChildren();
+      var marked = weekDays(off).filter(function(d){ return state.workouts[ymd(d)]; });
+      if(!marked.length) return;
+      pickBox.append(h('div', {class:'block-title', style:'margin-top:14px', text:'איזה אימון עשית?'}),
+        h('p', {class:'sub', style:'margin:0 0 8px;font-size:13px', text:'הבחירה סופרת את הסטים בנפח השבועי לפי שריר.'}));
+      marked.forEach(function(d){
+        var key = ymd(d), cur = state.workouts[key];
+        var sel = h('select', {class:'pick', 'aria-label':'האימון של ' + shortDate(key)}, h('option', {value:'', text:'לא צוין'}),
+          planGroups().map(function(g){ return h('optgroup', {label:g.name}, daysOf(g.id).map(function(x){ return h('option', {value:x.id, text:x.title}); })); }));
+        sel.value = cur && cur.day ? cur.day : '';
+        sel.addEventListener('change', async function(){
+          try{ await write(function(){ return state.col.doc('wo_' + key).set({date:key, day:sel.value}); }); toast('נשמר'); }
+          catch(e){ toast('השמירה נכשלה.', true); }
+        });
+        pickBox.append(h('div', {style:'display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;margin-bottom:8px'},
+          h('span', {text:DAY_NAMES[d.getDay()] + ' ' + shortDate(key)}), sel));
+      });
+    }
     var histBox = h('div', {class:'weekhist'});
     function drawHistory(){
       histBox.replaceChildren();
@@ -1340,10 +1409,11 @@ function openWeek(){
     }
     prevBtn.addEventListener('click', function(){ off--; draw(); });
     nextBtn.addEventListener('click', function(){ if(off < 0){ off++; draw(); } });
-    box.addEventListener('click', function(){ setTimeout(drawHistory, 600); });
-    draw(); drawHistory();
+    box.addEventListener('click', function(){ setTimeout(function(){ drawHistory(); drawPicks(); }, 600); });
+    prevBtn.addEventListener('click', function(){ drawPicks(); }); nextBtn.addEventListener('click', function(){ drawPicks(); });
+    draw(); drawHistory(); drawPicks();
     sheet.append(h('h2', {text:'ימי אימון'}), h('p', {class:'sub', text:'לחץ על כל יום שהתאמנת בו. לחיצה נוספת מבטלת. אפשר לחזור אחורה בין שבועות.'}),
-      h('div', {class:'row', style:'justify-content:space-between;margin-bottom:10px'}, prevBtn, nextBtn), label, box,
+      h('div', {class:'row', style:'justify-content:space-between;margin-bottom:10px'}, prevBtn, nextBtn), label, box, pickBox,
       h('h2', {style:'margin-top:22px', text:'היסטוריה לפי שבועות'}), histBox,
       h('div', {class:'row', style:'margin-top:16px'}, h('button', {class:'btn', type:'button', text:'סגירה', onclick:close})));
   });
@@ -1362,7 +1432,7 @@ function celebrate(title, sub){
     h('div', {class:'cel-card'}, h('div', {class:'cel-star', 'aria-hidden':'true', text:'★'}), h('div', {class:'cel-title', text:title}), h('div', {class:'cel-sub', text:sub || ''})));
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!calm){
-    var colors = ['#ff5b22', '#ffd23f', '#3ddc97', '#4cc9f0', '#f72585', '#ffffff'];
+    var colors = ['#b4ff39', '#7dff6a', '#e6ffb8', '#4cc9f0', '#ffffff', '#9be22d'];
     for(var i = 0; i < 44; i++){
       var c = h('i', {class:'cf', 'aria-hidden':'true'});
       c.style.left = (Math.random() * 100) + '%'; c.style.background = colors[i % colors.length];
@@ -1445,7 +1515,7 @@ function openRecords(startKey, prefill){
         if(!list.length) return;
         var withRec = list.filter(function(t){ return t.recs.length; }).length;
         var det = h('details', {class:'recmus', open: !!openMus[m]},
-          h('summary', null, h('span', {text:m}), h('span', {class:'tag', text: withRec ? withRec + ' שיאים' : 'אין שיאים'})),
+          h('summary', null, h('span', {text:m}), h('span', {class:'tag', text: withRec ? withRec + ' שיאים' : 'עוד אין שיא'})),
           h('div', {class:'recrows'}, list.map(function(t){
             var top = t.recs[0];
             return h('button', {class:'recrow', type:'button', onclick:function(){ openKey = t.key; draw(); }},
@@ -1841,13 +1911,89 @@ function pageCalc(view){
   view.append(bmiCard(), oneRmCard());
   refreshPage = function(){}; // do not redraw while numbers are being typed
 }
+/* ---------- body circumferences: one db doc per part and date, ci_<part>_<date> {part, date, cm} ---------- */
+var CIRC_PARTS = [['chest','חזה'],['shoulders','כתפיים'],['arm','זרוע (יד קדמית)'],['forearm','אמה'],['waist','מותניים'],['thigh','ירך'],['calf','שוק'],['neck','צוואר']];
+function circOf(part){ return state.circ.filter(function(c){ return c.part === part; }).sort(function(a,b){ return a.date < b.date ? 1 : -1; }); }
+function pageCirc(view){
+  var mount = h('div'); view.append(mount);
+  var draft = state.ciDraft = state.ciDraft || {date:ymd(new Date())};
+  function deltaText(d){ return (d > 0 ? '▲ ' : d < 0 ? '▼ ' : '') + '⁦' + (d > 0 ? '+' : '') + fmt(d) + '⁩ ס״מ'; }
+  function draw(){
+    var date = h('input', {id:'ci-date', type:'date', value:draft.date});
+    date.addEventListener('input', function(){ draft.date = date.value; });
+    var inputs = CIRC_PARTS.map(function(p){
+      var i = h('input', {id:'ci-' + p[0], type:'text', inputmode:'decimal', autocomplete:'off', placeholder:'ס״מ', value:draft[p[0]] || ''});
+      i.addEventListener('input', function(){ draft[p[0]] = i.value; });
+      return [p, i];
+    });
+    var err = h('div', {class:'err', role:'alert'});
+    var save = h('button', {class:'btn primary', type:'button', text:'שמירת המדידה'});
+    save.addEventListener('click', async function(){
+      if(!date.value){ err.textContent = 'בחר תאריך.'; return; }
+      var todo = [];
+      for(var k = 0; k < inputs.length; k++){
+        var raw = inputs[k][1].value.trim(); if(!raw) continue;
+        var v = num(raw);
+        if(!(v >= 10 && v <= 250)){ err.textContent = 'ב' + inputs[k][0][1] + ' הכנס מספר בין 10 ל-250 ס״מ.'; inputs[k][1].focus(); return; }
+        todo.push([inputs[k][0][0], v]);
+      }
+      if(!todo.length){ err.textContent = 'מלא לפחות מידה אחת.'; return; }
+      save.disabled = true; err.textContent = '';
+      try{
+        await Promise.all(todo.map(function(t){ return write(function(){ return state.col.doc('ci_' + t[0] + '_' + date.value).set({part:t[0], date:date.value, cm:t[1]}); }); }));
+        CIRC_PARTS.forEach(function(p){ delete draft[p[0]]; });
+        toast(todo.length === 1 ? 'המידה נשמרה' : todo.length + ' מידות נשמרו');
+        draw();
+      }catch(e){ save.disabled = false; err.textContent = 'השמירה נכשלה. נסה שוב.'; }
+    });
+    mount.replaceChildren(
+      h('section', {class:'card'}, h('h2', {text:'מדידה חדשה'}),
+        h('p', {class:'sub', style:'margin-bottom:12px', text:'מלא רק את מה שמדדת, בסנטימטרים. כדאי למדוד באותה שעה ובאותו מצב (למשל בבוקר, לפני אימון), עם סרט מדידה צמוד אבל לא לוחץ.'}),
+        h('div', {class:'field'}, h('label', {for:'ci-date', text:'תאריך'}), date),
+        h('div', {class:'cigrid'}, inputs.map(function(x){ return h('div', {class:'field'}, h('label', {for:'ci-' + x[0][0], text:x[0][1]}), x[1]); })),
+        err, h('div', {class:'row', style:'margin-top:4px'}, save)),
+      h('h2', {style:'margin-top:20px', text:'היסטוריה לפי שריר'}),
+      h('p', {class:'sub', style:'margin:-6px 0 12px', text:'פתח שריר כדי לראות את כל המדידות שלו ואת השינוי מהמדידה הראשונה.'}));
+    CIRC_PARTS.forEach(function(p){
+      var all = circOf(p[0]), last = all[0], first = all[all.length - 1];
+      var total = last && all.length > 1 ? last.cm - first.cm : null;
+      state.ciOpen = state.ciOpen || {};
+      var det = h('details', {class:'musf', open: !!state.ciOpen[p[0]]},
+        h('summary', null, h('span', {text:p[1]}),
+          last ? h('span', {class:'cival', style:'margin-inline-start:auto', text:'⁦' + fmt(last.cm) + '⁩'}) : h('span', {class:'tag', text:'עוד אין מדידה'}),
+          total != null ? h('span', {class:'cidelta' + (total > 0.05 ? ' up' : ''), text:deltaText(total)}) : null));
+      var hist = h('div', {class:'cihist'});
+      if(!all.length) hist.append(h('p', {class:'sub', style:'margin:0', text:'עוד לא נמדד. הוסף מדידה בטופס למעלה.'}));
+      else{
+        if(all.length > 1) hist.append(h('p', {class:'sub', style:'margin:0 0 6px;font-size:13px', text:'מאז ' + shortDate(first.date) + ': ' + fmt(first.cm) + ' ← ' + fmt(last.cm) + ' ס״מ'}));
+        all.forEach(function(c, i){
+          var prev = all[i + 1], d = prev ? c.cm - prev.cm : null;
+          hist.append(h('div', {class:'histrow'},
+            h('span', {text:parseYmd(c.date).toLocaleDateString('he-IL', {day:'numeric', month:'short', year:'numeric'})}),
+            h('b', {text:'⁦' + fmt(c.cm) + ' ס״מ⁩'}),
+            h('span', {class:'delta', text: d == null ? '' : '⁦' + (d > 0 ? '+' : '') + fmt(d) + '⁩'}),
+            trashBtn('מחיקת המדידה מ-' + shortDate(c.date), async function(){
+              var ok = await confirmBox('למחוק את המדידה?', p[1] + ', ' + fmt(c.cm) + ' ס״מ, מתאריך ' + shortDate(c.date) + '.', 'מחיקה');
+              if(!ok) return;
+              try{ await write(function(){ return state.col.doc(c.id).delete(); }); }catch(e){ toast('המחיקה נכשלה.', true); }
+            })));
+        });
+      }
+      det.append(hist);
+      det.addEventListener('toggle', function(){ state.ciOpen[p[0]] = det.open; });
+      mount.append(det);
+    });
+  }
+  refreshPage = function(){ var a = document.activeElement; if(a && a.id && a.id.indexOf('ci-') === 0) return; draw(); };
+  draw();
+}
 function pagePhotos(view){
   var mount = h('div'); view.append(mount);
   function draw(){
-    mount.replaceChildren(h('h1', {text:'מחשבונים ותמונות'}),
-      subTabs([['photos', 'תמונות'], ['calc', 'מחשבונים']], state.phTab, function(t){ state.phTab = t; draw(); }));
+    mount.replaceChildren(h('h1', {text:'מדדים'}),
+      subTabs([['photos', 'תמונות'], ['calc', 'מחשבונים'], ['body', 'היקפי גוף']], state.phTab, function(t){ state.phTab = t; draw(); }));
     var body = h('div'); mount.append(body);
-    (state.phTab === 'calc' ? pageCalc : pagePhotosAlbums)(body);
+    ({calc:pageCalc, body:pageCirc}[state.phTab] || pagePhotosAlbums)(body);
   }
   draw();
 }
@@ -2122,6 +2268,43 @@ function openNameForm(){
   });
 }
 
+/* A workout day is the db doc wo_<date> {date, day}; 'day' is the plan day that was done ('' = not said). */
+/* ---------- weekly volume: sets per muscle, from the plan day chosen for each workout day ---------- */
+var DEFAULT_SETS = 3; // an exercise in the plan without weights written counts as 3 sets
+function itemMuscle(it){
+  var ex = it.ex ? state.items.filter(function(x){ return x.id === it.ex; })[0] : null;
+  if(ex) return ex.muscle;
+  return MUSCLES.indexOf(String(it.label).trim()) !== -1 ? String(it.label).trim() : '';
+}
+function volumeCard(){
+  var off = state.volOff || 0, days = weekDays(off), sets = {}, unknown = 0, done = 0;
+  MUSCLES.forEach(function(m){ sets[m] = 0; });
+  days.forEach(function(d){
+    var w = state.workouts[ymd(d)]; if(!w) return;
+    done++;
+    var day = w.day && state.plan.filter(function(p){ return p.id === w.day; })[0];
+    if(!day){ unknown++; return; }
+    day.items.forEach(function(it){ var m = itemMuscle(it); if(m) sets[m] = (sets[m] || 0) + (it.sets && it.sets.length ? it.sets.length : DEFAULT_SETS); });
+  });
+  var ms = Object.keys(sets), max = Math.max.apply(null, ms.map(function(m){ return sets[m]; }).concat([1])), total = ms.reduce(function(t, m){ return t + sets[m]; }, 0);
+  var chips = h('div', {class:'chips', style:'margin-bottom:12px', role:'group', 'aria-label':'בחירת שבוע'},
+    [[0, 'השבוע'], [-1, 'שבוע שעבר']].map(function(c){
+      return h('button', {class:'chip', type:'button', 'aria-pressed': off === c[0] ? 'true' : 'false', text:c[1], onclick:function(){ state.volOff = c[0]; refreshPage(); }});
+    }));
+  var note = !done ? 'עוד לא סומנו אימונים בשבוע הזה. לחץ על הכרטיס "אימונים השבוע" למעלה, סמן את הימים ובחר איזה אימון עשית.' :
+    unknown ? (unknown === 1 ? 'יום אימון אחד' : unknown + ' ימי אימון') + ' בלי אימון מהתוכנית, ולכן לא נספרו. לחץ על הכרטיס "אימונים השבוע" למעלה כדי לבחור.' : '';
+  return h('section', {class:'card vol'},
+    h('div', {class:'sheet-head', style:'margin-bottom:8px'}, h('h2', {style:'margin:0', text:'נפח שבועי לפי שריר'}), h('span', {class:'tag', text:total + ' סטים'})),
+    chips,
+    h('div', {class:'bars'}, ms.map(function(m){
+      return h('div', {class:'bar' + (sets[m] ? '' : ' zero')}, h('span', {text:m}),
+        h('div', {class:'track'}, h('div', {class:'fill', style:'width:' + Math.round(sets[m]/max*100) + '%'})),
+        h('span', {class:'n', text:sets[m] + ' סטים'}));
+    })),
+    note ? h('p', {class:'sub', style:'margin:12px 0 0;font-size:13px', text:note}) : null,
+    h('p', {class:'sub', style:'margin:8px 0 0;font-size:13px', text:'הסטים נספרים לפי התוכנית. תרגיל בלי משקלים רשומים נספר כ-' + DEFAULT_SETS + ' סטים.'}));
+}
+
 function pageHome(view){
   var mount = h('div'); view.append(mount);
   function tile(lbl, val, hint, onclick){
@@ -2156,6 +2339,7 @@ function pageHome(view){
         h('span', {class:'t', text:'שיאים'}),
         h('span', {class:'hint', text: nRec ? nRec + (nRec === 1 ? ' תרגיל עם שיא' : ' תרגילים עם שיא') : 'עוד אין שיאים. לחץ כדי להוסיף.'}),
         h('span', {class:'go', text:'‹'})),
+      volumeCard(),
       remindersCard(),
       weightChart(),
       h('section', {class:'card'},
@@ -2472,7 +2656,7 @@ function pagePlan(view){
   var mount = h('div'); view.append(mount);
   function drawList(){
     var gs = planGroups();
-    mount.replaceChildren(h('h1', {text:'תוכניות ותפריטים'}),
+    mount.replaceChildren(h('h1', {text:'תוכניות'}),
       h('p', {class:'sub', text:'כל תוכנית היא תיקייה. אפשר ליצור תוכניות חדשות ולהרכיב אותן בעצמך.'}),
       h('div', {class:'row', style:'margin-bottom:14px'}, h('button', {class:'btn primary', type:'button', text:'+ תוכנית חדשה', onclick:function(){ openGroupForm(null); }}),
         h('button', {class:'btn primary', type:'button', text:'+ תפריט חדש', onclick:function(){ openMenuForm(null); }})));
@@ -2498,7 +2682,7 @@ function pagePlan(view){
     var mls = mealsOf(mn.id), tot = mls.reduce(function(t, ml){ var x = sumMeal(ml); return {kcal:t.kcal + x.kcal, protein:t.protein + x.protein}; }, {kcal:0, protein:0});
     mount.replaceChildren(
       h('div', {class:'row', style:'justify-content:space-between;margin-bottom:6px'},
-        h('button', {class:'btn small', type:'button', text:'› תוכניות ותפריטים', onclick:function(){ state.planOpen = null; draw(); }}),
+        h('button', {class:'btn small', type:'button', text:'› תוכניות', onclick:function(){ state.planOpen = null; draw(); }}),
         h('div', {class:'row'},
           h('button', {class:'btn small', type:'button', text:'עריכה', onclick:function(){ openMenuForm(mn); }}),
           h('button', {class:'btn small danger', type:'button', text:'מחיקה', onclick:async function(){
@@ -2537,7 +2721,7 @@ function pagePlan(view){
     var ds = daysOf(g.id);
     mount.replaceChildren(
       h('div', {class:'row', style:'justify-content:space-between;margin-bottom:6px'},
-        h('button', {class:'btn small', type:'button', text:'› תוכניות ותפריטים', onclick:function(){ state.planOpen = null; draw(); }}),
+        h('button', {class:'btn small', type:'button', text:'› תוכניות', onclick:function(){ state.planOpen = null; draw(); }}),
         h('div', {class:'row'},
           h('button', {class:'btn small', type:'button', text:'עריכה', onclick:function(){ openGroupForm(g); }}),
           h('button', {class:'btn small danger', type:'button', text:'מחיקה', onclick:async function(){
@@ -2642,40 +2826,129 @@ function manualRow(t, nx){
     h('div', {class:'manualrow'}, kg, reps, go), err);
 }
 
+function overloadCard(t){
+  var top = t.recs[0], nx = overload(top);
+  return h('section', {class:'card'},
+    h('div', {class:'sheet-head', style:'margin-bottom:6px'}, h('h2', {style:'margin:0', text:t.name})),
+    h('div', {class:'hint', text:'השיא שלך עכשיו · ' + shortDate(top.date)}),
+    h('div', {style:'font-weight:700;font-size:18px;font-variant-numeric:tabular-nums', text:recText(top) + ' ק״ג × חזרות'}),
+    h('div', {class:'hint', style:'margin-top:10px', text:'היעד הבא'}),
+    h('div', {class:'target', text:'⁦' + fmt(nx.kg) + '⁩ ק״ג × ' + nx.reps + ' חזרות'}),
+    h('p', {class:'sub', style:'margin-bottom:10px', text:nx.note}),
+    h('div', {class:'row'},
+      h('button', {class:'btn primary small', type:'button', text:'הצלחתי, עדכון שיא', onclick:function(){ openRecords(t.key, {kg:nx.kg, reps:nx.reps}); }}),
+      h('button', {class:'btn small', type:'button', text:'כל השיאים', onclick:function(){ openRecords(t.key); }})),
+    manualRow(t, nx));
+}
+// Progressive overload: one small folder per muscle. Tapping the arrow opens it and shows the next target of each exercise.
 function pageTrain(view){
   var mount = h('div'); view.append(mount);
   function draw(){
-    var groups = recGroups(), all = [];
-    Object.keys(groups).forEach(function(m){ groups[m].forEach(function(t){ if(t.recs.length) all.push(t); }); });
-    var muscles = MUSCLES.filter(function(m){ return all.some(function(t){ return t.muscle === m; }); });
-    if(state.trFilter !== 'all' && muscles.indexOf(state.trFilter) === -1) state.trFilter = 'all';
-    var shown = all.filter(function(t){ return state.trFilter === 'all' || t.muscle === state.trFilter; })
-      .sort(function(a,b){ var x = a.recs[0], y = b.recs[0]; return x.date === y.date ? y.added - x.added : (x.date < y.date ? 1 : -1); });
+    var groups = recGroups();
     mount.replaceChildren(h('h2', {text:'עומס מתקדם'}),
-      h('p', {class:'sub', text:'כדי להתקדם צריך להעלות את העומס בהדרגה, במשקל או בחזרות. לפי השיאים שהזנת, זה היעד הבא שכדאי לנסות בכל תרגיל.'}));
-    if(!all.length){
-      mount.append(h('div', {class:'empty-state', text:'עוד אין שיאים, ולכן אין מה להמליץ. הזן שיא בתרגיל כלשהו וההמלצה תופיע כאן.'}),
-        h('div', {class:'row', style:'margin-top:12px'}, h('button', {class:'btn primary', type:'button', text:'הזנת שיא', onclick:function(){ openRecords(); }})));
-      return;
-    }
-    if(muscles.length > 1) mount.append(h('div', {class:'chips', style:'margin-bottom:12px', role:'group', 'aria-label':'סינון לפי שריר'}, ['all'].concat(muscles).map(function(m){
-      return h('button', {class:'chip', type:'button', 'aria-pressed': state.trFilter === m ? 'true' : 'false', text: m === 'all' ? 'הכל' : m, onclick:function(){ state.trFilter = m; draw(); }});
-    })));
-    mount.append(h('div', {class:'list'}, shown.map(function(t){
-      var top = t.recs[0], nx = overload(top);
-      return h('section', {class:'card'},
-        h('div', {class:'sheet-head', style:'margin-bottom:6px'}, h('h2', {style:'margin:0', text:t.name}), h('span', {class:'tag', text:t.muscle})),
-        h('div', {class:'hint', text:'השיא שלך עכשיו · ' + shortDate(top.date)}),
-        h('div', {style:'font-weight:700;font-size:18px;font-variant-numeric:tabular-nums', text:recText(top) + ' ק״ג × חזרות'}),
-        h('div', {class:'hint', style:'margin-top:10px', text:'עכשיו נסה'}),
-        h('div', {class:'target', text:'⁦' + fmt(nx.kg) + '⁩ ק״ג × ' + nx.reps + ' חזרות'}),
-        h('p', {class:'sub', style:'margin-bottom:10px', text:nx.note}),
-        h('div', {class:'row'},
-          h('button', {class:'btn primary small', type:'button', text:'הצלחתי, עדכון שיא', onclick:function(){ openRecords(t.key, {kg:nx.kg, reps:nx.reps}); }}),
-          h('button', {class:'btn small', type:'button', text:'כל השיאים', onclick:function(){ openRecords(t.key); }})),
-        manualRow(t, nx));
-    })));
+      h('p', {class:'sub', text:'כדי להתקדם מעלים את העומס בהדרגה, במשקל או בחזרות. פתח שריר כדי לראות את היעד הבא בכל תרגיל, לפי השיאים שהזנת.'}));
+    recMuscles(groups).forEach(function(m){
+      var withRec = (groups[m] || []).filter(function(t){ return t.recs.length; })
+        .sort(function(a,b){ var x = a.recs[0], y = b.recs[0]; return x.date === y.date ? y.added - x.added : (x.date < y.date ? 1 : -1); });
+      var det = h('details', {class:'musf', open: !!state.trOpen[m]},
+        h('summary', null, h('span', {text:m}),
+          h('span', {class:'tag' + (withRec.length ? ' has' : ''), text: withRec.length ? withRec.length + (withRec.length === 1 ? ' תרגיל' : ' תרגילים') : 'עוד אין שיא'})));
+      var inner = h('div', {class:'inner'});
+      if(withRec.length) withRec.forEach(function(t){ inner.append(overloadCard(t)); });
+      else inner.append(h('div', {class:'empty-state', style:'padding:18px 12px', text:'עוד אין שיא בשריר הזה. הזן שיא באחד התרגילים שלו והיעד הבא יופיע כאן.'}),
+        h('div', {class:'row'}, h('button', {class:'btn small primary', type:'button', text:'הזנת שיא', onclick:function(){ openRecords(); }})));
+      det.append(inner);
+      det.addEventListener('toggle', function(){ state.trOpen[m] = det.open; });
+      mount.append(det);
+    });
     mount.append(h('p', {class:'sub', style:'margin-top:14px', text:'חימום לפני כל תרגיל, טכניקה נקייה לפני משקל, ועם משקל כבד כדאי ספוטר. אלה המלצות כלליות ולא תוכנית אישית.'}));
+  }
+  refreshPage = function(){ if(document.activeElement && document.activeElement.closest && document.activeElement.closest('.manual')) return; draw(); };
+  draw();
+}
+
+/* ---------- performance analysis: only the exercises of one chosen plan ---------- */
+function planExercises(gid){
+  var seen = {}, out = [];
+  daysOf(gid).forEach(function(day){
+    day.items.forEach(function(it){
+      if(!it.ex || seen[it.ex]) return;
+      var x = state.items.filter(function(e){ return e.id === it.ex; })[0];
+      if(!x) return;
+      seen[it.ex] = 1; out.push({x:x, day:day.title, label:it.label});
+    });
+  });
+  return out;
+}
+function sparkline(recs){
+  var pts = recs.slice().reverse(), NS = 'http://www.w3.org/2000/svg', W = 300, H = 46, p = 5;
+  var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('class', 'spark'); svg.setAttribute('aria-hidden', 'true'); svg.style.direction = 'ltr';
+  var v = pts.map(function(r){ return e1rm(r.kg, r.reps); }), mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), span = Math.max(mx - mn, 1e-6);
+  var xy = v.map(function(val, i){ return [p + (pts.length === 1 ? (W - 2*p) : i * (W - 2*p) / (pts.length - 1)), H - p - (mx === mn ? .5 : (val - mn) / span) * (H - 2*p)]; });
+  var d = xy.map(function(q, i){ return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ');
+  var path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', d); path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'var(--accent)'); path.setAttribute('stroke-width', '2.5');
+  path.setAttribute('stroke-linejoin', 'round'); path.setAttribute('stroke-linecap', 'round'); path.setAttribute('vector-effect', 'non-scaling-stroke');
+  svg.append(path);
+  var L = xy[xy.length - 1], c = document.createElementNS(NS, 'circle');
+  c.setAttribute('cx', L[0]); c.setAttribute('cy', L[1]); c.setAttribute('r', '4'); c.setAttribute('fill', 'var(--accent)');
+  svg.append(c);
+  return svg;
+}
+function pagePerf(view){
+  var mount = h('div'); view.append(mount);
+  function draw(){
+    var gs = planGroups();
+    mount.replaceChildren(h('h2', {text:'ניתוח ביצועים'}),
+      h('p', {class:'sub', style:'margin-bottom:12px', text:'בחר תוכנית, ותראה איך התקדמת בכל תרגיל שבה. החישוב לפי שיא חזרה אחת משוער (1RM), כך שגם עוד חזרות נחשבות כהתקדמות.'}));
+    if(!gs.length){ mount.append(h('div', {class:'empty-state', text:'אין עדיין תוכניות. צור תוכנית בלשונית "תוכניות".'})); return; }
+    if(!gs.some(function(g){ return g.id === state.perfPlan; })) state.perfPlan = gs[0].id;
+    var pick = h('select', {class:'pick', 'aria-label':'בחירת תוכנית'}, gs.map(function(g){ return h('option', {value:g.id, text:g.name}); }));
+    pick.value = state.perfPlan;
+    pick.addEventListener('change', function(){ state.perfPlan = pick.value; draw(); });
+    mount.append(pick);
+    var list = planExercises(state.perfPlan);
+    if(!list.length){ mount.append(h('div', {class:'empty-state', style:'margin-top:12px', text:'אין בתוכנית הזו תרגילים מהמאגר.'})); return; }
+    var rows = list.map(function(o){
+      var g = findRecGroup(o.x.id), recs = g ? g.recs : [];
+      if(!recs.length) return {o:o, recs:recs, status:'none'};
+      var first = recs[recs.length - 1], top = recs[0];
+      var best = recs.reduce(function(b, r){ return Math.max(b, e1rm(r.kg, r.reps)); }, 0);
+      var bestRec = recs.filter(function(r){ return e1rm(r.kg, r.reps) >= best - 1e-9; }).sort(function(a,b){ return a.date < b.date ? -1 : 1; })[0];
+      var pct = (best / e1rm(first.kg, first.reps) - 1) * 100;
+      var days = Math.round((Date.now() - parseYmd(bestRec.date).getTime()) / 864e5);
+      var status = recs.length < 2 ? 'start' : days > 21 ? 'flat' : 'up';
+      return {o:o, recs:recs, first:first, top:top, best:best, pct:pct, days:days, status:status};
+    });
+    var withRec = rows.filter(function(r){ return r.recs.length; });
+    var avg = withRec.length ? withRec.reduce(function(t, r){ return t + r.pct; }, 0) / withRec.length : 0;
+    var stuck = rows.filter(function(r){ return r.status === 'flat'; }).length;
+    mount.append(h('div', {class:'perf-sum'},
+      h('div', {class:'tile', style:'cursor:default'}, h('div', {class:'lbl', text:'תרגילים עם שיא'}), h('div', {class:'val', text:withRec.length + '/' + rows.length})),
+      h('div', {class:'tile', style:'cursor:default'}, h('div', {class:'lbl', text:'התקדמות ממוצעת'}), h('div', {class:'val', style: avg > 0.05 ? 'color:var(--accent)' : '', text: withRec.length ? '⁦' + (avg > 0 ? '+' : '') + Math.round(avg) + '%⁩' : '—'})),
+      h('div', {class:'tile', style:'cursor:default'}, h('div', {class:'lbl', text:'תקועים'}), h('div', {class:'val', text:String(stuck)}))));
+    var BADGE = {up:['מתקדם', 'up'], flat:['תקוע', 'flat'], start:['שיא ראשון', ''], none:['עוד אין שיא', '']};
+    mount.append(h('div', {class:'list'}, rows.map(function(r){
+      var b = BADGE[r.status];
+      var card = h('section', {class:'card', style:'margin:0'},
+        h('div', {class:'perf-row'},
+          h('b', {style:'font-size:16px;overflow-wrap:anywhere', text:r.o.x.name}),
+          h('span', {class:'badge ' + b[1], text:b[0]}),
+          h('span', {class:'perf-meta', text:r.o.x.muscle})));
+      if(!r.recs.length){
+        card.append(h('div', {class:'row', style:'margin-top:8px'}, h('button', {class:'btn small', type:'button', text:'הזנת שיא', onclick:function(){ openRecords(r.o.x.id); }})));
+        return card;
+      }
+      card.append(h('div', {class:'perf-row', style:'margin-top:8px'},
+        h('div', null,
+          h('div', {class:'perf-meta', text:'עכשיו ' + recText(r.top) + ' · התחלה ' + recText(r.first)}),
+          h('div', {class:'perf-meta', text:r.recs.length + (r.recs.length === 1 ? ' שיא' : ' שיאים') + ' · השיא האחרון לפני ' + (r.days === 0 ? 'היום' : r.days === 1 ? 'יום' : r.days + ' ימים')})),
+        h('span', {class:'pct' + (r.pct > 0.05 ? ' up' : ''), text:'⁦' + (r.pct > 0.05 ? '+' : '') + Math.round(r.pct) + '%⁩'}),
+        r.recs.length > 1 ? sparkline(r.recs) : null));
+      if(r.status === 'flat') card.append(h('p', {class:'sub', style:'margin:8px 0 0;font-size:13px', text:'אין שיא חדש כבר יותר מ-3 שבועות. נסה להוסיף חזרה אחת, לשפר טכניקה או לנוח ולישון יותר.'}));
+      return card;
+    })));
   }
   refreshPage = draw; draw();
 }
@@ -2683,10 +2956,10 @@ function pageTrain(view){
 function pageExercises(view){
   var mount = h('div'); view.append(mount);
   function draw(){
-    mount.replaceChildren(h('h1', {text:'אימונים ותרגילים'}),
-      subTabs([['lib', 'תרגילים'], ['train', 'אימונים']], state.exTab, function(t){ state.exTab = t; draw(); }));
+    mount.replaceChildren(h('h1', {text:'אימונים'}),
+      subTabs([['lib', 'תרגילים'], ['train', 'אימונים'], ['perf', 'ניתוח ביצועים']], state.exTab, function(t){ state.exTab = t; draw(); }));
     var body = h('div'); mount.append(body);
-    (state.exTab === 'train' ? pageTrain : pageExLib)(body);
+    ({train:pageTrain, perf:pagePerf}[state.exTab] || pageExLib)(body);
   }
   draw();
 }
@@ -2730,7 +3003,7 @@ async function init(){
   if(!db || !uid){ clearTimeout(timer); state.error = 'nosave'; render(); return; }
   state.col = db.collection('data/users/' + uid);
   state.col.onSnapshot(function(snap){
-    var items = [], photos = [], albums = [], recs = [], oldPrs = [], profile = {first:''}, notebooks = [], notes = [], groups = [], menus = [], meals = [], reminders = [], hasMeta = false, metaV = 1, hasAuth = false, weights = [], workouts = {}, plan = [];
+    var items = [], photos = [], albums = [], recs = [], oldPrs = [], profile = {first:''}, notebooks = [], notes = [], groups = [], menus = [], meals = [], reminders = [], circ = [], hasMeta = false, metaV = 1, hasAuth = false, weights = [], workouts = {}, plan = [];
     snap.docs.forEach(function(d){
       var v = d.data() || {};
       if(d.id === 'meta'){ hasMeta = true; metaV = Number(v.v) || 1; }
@@ -2740,7 +3013,8 @@ async function init(){
       else if(d.id === 'cfg_body') state.body = {cm:Number(v.cm) || 0, age:Number(v.age) || 0, sex:v.sex === 'm' || v.sex === 'f' ? v.sex : ''};
       else if(d.id === 'cfg_height' && !state.body) state.body = {cm:Number(v.cm) || 0, age:0, sex:''};
       else if(d.id.indexOf('w_') === 0 && typeof v.kg === 'number' && v.date) weights.push({id:d.id, date:String(v.date), kg:v.kg});
-      else if(d.id.indexOf('wo_') === 0 && v.date) workouts[String(v.date)] = true;
+      else if(d.id.indexOf('wo_') === 0 && v.date) workouts[String(v.date)] = {day:String(v.day || '')};
+      else if(d.id.indexOf('ci_') === 0 && v.part && v.date && typeof v.cm === 'number') circ.push({id:d.id, part:String(v.part), date:String(v.date), cm:v.cm});
       else if(d.id.indexOf('mn_') === 0) menus.push({id:d.id, name:String(v.name || 'תפריט'), note:String(v.note || ''), created:Number(v.created) || 0});
       else if(d.id.indexOf('ml_') === 0 && Array.isArray(v.items)) meals.push({id:d.id, menu:String(v.menu || ''), order:Number(v.order) || 0, title:String(v.title || ''), items:v.items.map(function(f){ return {name:String(f.name || ''), amount:String(f.amount || ''), kcal:Number(f.kcal) || 0, protein:Number(f.protein) || 0}; })});
       else if(d.id.indexOf('pg_') === 0) groups.push({id:d.id, name:String(v.name || 'תוכנית'), note:String(v.note || ''), order:Number(v.order) || 0, created:Number(v.created) || 0});
@@ -2766,7 +3040,7 @@ async function init(){
     });
     plan.sort(function(a,b){ return a.order - b.order; });
     var confirmed = !snap.metadata.fromCache;
-    state.items = items; state.hasMeta = hasMeta; state.metaV = metaV; state.weights = weights; state.workouts = workouts; state.recs = recs; state.albums = albums; state.profile = profile; state.plan = plan; state.photos = photos; state.notebooks = notebooks; state.notes = notes; state.groups = groups; state.menus = menus; state.meals = meals; state.reminders = reminders;
+    state.items = items; state.hasMeta = hasMeta; state.metaV = metaV; state.weights = weights; state.workouts = workouts; state.recs = recs; state.albums = albums; state.profile = profile; state.plan = plan; state.photos = photos; state.notebooks = notebooks; state.notes = notes; state.groups = groups; state.menus = menus; state.meals = meals; state.reminders = reminders; state.circ = circ;
     // The old password record is no longer used: remove it.
     if(confirmed && hasAuth) state.col.doc('auth').delete().catch(function(){});
     if(confirmed){ clearTimeout(timer); state.ready = true; state.slow = false; seedIfNeeded(); }
